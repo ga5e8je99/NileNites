@@ -1,6 +1,5 @@
 import jwt from 'jsonwebtoken';
 import { NextRequest } from 'next/server';
-import { db } from './db';
 import { User } from '@/types';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'nilenites-luxury-hotel-booking-secret-key-2026';
@@ -43,10 +42,11 @@ export function getUserFromRequest(request: NextRequest): User | null {
   const decoded = verifyToken(token);
   if (!decoded || !decoded.id) return null;
 
-  const user = db.findUserById(decoded.id);
-  if (!user) return null;
-
-  // Do not expose password
-  const { password, ...safeUser } = user;
-  return safeUser as User;
+  return {
+    id: decoded.id,
+    name: decoded.name || 'User',
+    email: decoded.email || '',
+    role: (decoded.role as any) || 'user',
+    createdAt: new Date().toISOString()
+  };
 }

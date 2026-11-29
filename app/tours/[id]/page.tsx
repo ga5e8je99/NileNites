@@ -15,8 +15,8 @@ import {
   Calendar
 } from 'lucide-react';
 
-export default function TourDetailPage({ params }: { params: { id: string } }) {
-  const tour = db.getTourById(params.id);
+export default async function TourDetailPage({ params }: { params: { id: string } }) {
+  const tour = await db.getTourById(params.id);
 
   if (!tour) {
     notFound();

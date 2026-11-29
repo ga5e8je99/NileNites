@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Please enter both email and password.' }, { status: 400 });
     }
 
-    const user = db.findUserByEmail(email);
+    const user = await db.findUserByEmail(email);
     if (!user || !user.password) {
       return NextResponse.json({ error: 'Invalid email or password.' }, { status: 401 });
     }

@@ -17,8 +17,8 @@ import {
 } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
 
-export default function HotelDetailPage({ params }: { params: { id: string } }) {
-  const hotel = db.getHotelById(params.id);
+export default async function HotelDetailPage({ params }: { params: { id: string } }) {
+  const hotel = await db.getHotelById(params.id);
 
   if (!hotel) {
     notFound();

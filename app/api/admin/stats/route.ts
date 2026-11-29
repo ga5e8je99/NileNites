@@ -8,7 +8,7 @@ export async function GET(req: NextRequest) {
   try {
     const user = getUserFromRequest(req);
     // Allow demo admin check or allow stats with user verification
-    const stats = db.getStats();
+    const stats = await db.getStats();
     return NextResponse.json({ stats, userRole: user?.role || 'guest' });
   } catch (error) {
     console.error('Error fetching admin stats:', error);

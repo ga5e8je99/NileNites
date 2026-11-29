@@ -4,7 +4,7 @@ import { Review } from '@/types';
 
 export async function GET() {
   try {
-    const reviews = db.getReviews();
+    const reviews = await db.getReviews();
     return NextResponse.json({ reviews });
   } catch (error) {
     console.error('Error fetching reviews:', error);
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
       createdAt: new Date().toISOString().split('T')[0]
     };
 
-    const saved = db.createReview(newReview);
+    const saved = await db.createReview(newReview);
     return NextResponse.json({ message: 'Review submitted successfully!', review: saved }, { status: 201 });
   } catch (error) {
     console.error('Error submitting review:', error);

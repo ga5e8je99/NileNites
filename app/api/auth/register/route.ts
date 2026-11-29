@@ -15,13 +15,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Password must be at least 6 characters long.' }, { status: 400 });
     }
 
-    const existingUser = db.findUserByEmail(email);
+    const existingUser = await db.findUserByEmail(email);
     if (existingUser) {
       return NextResponse.json({ error: 'An account with this email already exists.' }, { status: 409 });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const newUser = db.createUser({
+    const newUser = await db.createUser({
       id: `user-${Date.now()}`,
       name: name.trim(),
       email: email.trim().toLowerCase(),

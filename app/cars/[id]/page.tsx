@@ -16,8 +16,8 @@ import {
   UserCheck
 } from 'lucide-react';
 
-export default function CarDetailPage({ params }: { params: { id: string } }) {
-  const car = db.getCarById(params.id);
+export default async function CarDetailPage({ params }: { params: { id: string } }) {
+  const car = await db.getCarById(params.id);
 
   if (!car) {
     notFound();

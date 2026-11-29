@@ -6,7 +6,7 @@ export async function GET(
   { params }: { params: { id: string } }
 ) {
   try {
-    const car = db.getCarById(params.id);
+    const car = await db.getCarById(params.id);
     if (!car) {
       return NextResponse.json({ error: 'Car not found' }, { status: 404 });
     }

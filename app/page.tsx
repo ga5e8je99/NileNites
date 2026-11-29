@@ -17,10 +17,10 @@ import {
 } from 'lucide-react';
 
 export default async function HomePage() {
-  const hotels = db.getHotels().slice(0, 6);
-  const cars = db.getCars().slice(0, 4);
-  const tours = db.getTours().slice(0, 3);
-  const reviews = db.getReviews();
+  const hotels = (await db.getHotels()).slice(0, 6);
+  const cars = (await db.getCars()).slice(0, 4);
+  const tours = (await db.getTours()).slice(0, 3);
+  const reviews = await db.getReviews();
 
   return (
     <div className="flex flex-col gap-20 pb-20 overflow-hidden">

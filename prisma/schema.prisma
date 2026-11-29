@@ -1,0 +1,159 @@
+// NileNites Prisma Schema for PostgreSQL
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(cuid())
+  name      String
+  email     String    @unique
+  password  String
+  role      String    @default("user") // "user" | "admin"
+  createdAt DateTime  @default(now())
+  bookings  Booking[]
+
+  @@map("users")
+}
+
+model Hotel {
+  id            String   @id
+  name          String
+  location      String
+  city          String
+  address       String
+  rating        String
+  ratingValue   Float
+  reviewCount   Int
+  image         String
+  galleryImages String[] @default([])
+  description   String
+  priceFrom     Float
+  amenities     String[] @default([])
+  rooms         Room[]
+  reviews       Review[]
+
+  @@map("hotels")
+}
+
+model Room {
+  id        String   @id
+  hotelId   String
+  hotel     Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  name      String
+  bedSize   String
+  maxPeople String
+  price     Float
+  options   String[] @default([])
+  image     String
+  available Boolean  @default(true)
+
+  @@map("rooms")
+}
+
+model Car {
+  id           String     @id
+  name         String
+  location     String
+  rating       String
+  ratingValue  Float
+  availability Int
+  image        String
+  description  String
+  type         String
+  models       CarModel[]
+
+  @@map("cars")
+}
+
+model CarModel {
+  id        String @id
+  carId     String
+  car       Car    @relation(fields: [carId], references: [id], onDelete: Cascade)
+  type      String
+  maxPeople Int
+  price     Float
+  features  String
+  image     String
+
+  @@map("car_models")
+}
+
+model Tour {
+  id             String        @id
+  name           String
+  location       String
+  city           String
+  rating         String
+  ratingValue    Float
+  spotsAvailable Int
+  image          String
+  description    String
+  packages       TourPackage[]
+
+  @@map("tours")
+}
+
+model TourPackage {
+  id         String @id
+  tourId     String
+  tour       Tour   @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  type       String
+  duration   String
+  price      Float
+  highlights String
+  image      String
+
+  @@map("tour_packages")
+}
+
+model Booking {
+  id            String   @id
+  userId        String?
+  user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userName      String
+  userEmail     String
+  userPhone     String
+  type          String // "hotel" | "car" | "tour"
+  itemId        String
+  itemName      String
+  itemImage     String
+  itemLocation  String
+  details       Json
+  totalPrice    Float
+  status        String   @default("pending") // "confirmed" | "pending" | "cancelled"
+  paymentMethod String   @default("credit_card")
+  paymentStatus String   @default("paid")
+  createdAt     DateTime @default(now())
+
+  @@map("bookings")
+}
+
+model Review {
+  id        String   @id
+  userName  String
+  userRole  String   @default("Verified Traveler")
+  avatar    String?
+  rating    Int
+  comment   String
+  hotelId   String?
+  hotel     Hotel?   @relation(fields: [hotelId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+
+  @@map("reviews")
+}
+
+model ContactMessage {
+  id        String   @id
+  name      String
+  email     String
+  subject   String
+  message   String
+  createdAt DateTime @default(now())
+
+  @@map("contact_messages")
+}

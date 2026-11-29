@@ -6,7 +6,7 @@ export async function GET(
   { params }: { params: { id: string } }
 ) {
   try {
-    const tour = db.getTourById(params.id);
+    const tour = await db.getTourById(params.id);
     if (!tour) {
       return NextResponse.json({ error: 'Tour not found' }, { status: 404 });
     }

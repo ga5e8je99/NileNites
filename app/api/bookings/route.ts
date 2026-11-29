@@ -13,18 +13,18 @@ export async function GET(req: NextRequest) {
 
     // If admin, can see all bookings or filter
     if (user?.role === 'admin') {
-      const bookings = db.getBookings(requestedUserId || undefined);
+      const bookings = await db.getBookings(requestedUserId || undefined);
       return NextResponse.json({ bookings });
     }
 
     // Normal user sees their own
     if (user) {
-      const bookings = db.getBookings(user.id);
+      const bookings = await db.getBookings(user.id);
       return NextResponse.json({ bookings });
     }
 
     if (requestedUserId) {
-      const bookings = db.getBookings(requestedUserId);
+      const bookings = await db.getBookings(requestedUserId);
       return NextResponse.json({ bookings });
     }
 
@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
       createdAt: new Date().toISOString()
     };
 
-    const saved = db.createBooking(newBooking);
+    const saved = await db.createBooking(newBooking);
 
     return NextResponse.json({
       message: 'Booking confirmed successfully!',

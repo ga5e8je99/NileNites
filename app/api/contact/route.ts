@@ -4,7 +4,7 @@ import { ContactMessage } from '@/types';
 
 export async function GET() {
   try {
-    const messages = db.getContactMessages();
+    const messages = await db.getContactMessages();
     return NextResponse.json({ messages });
   } catch (error) {
     console.error('Error fetching contact messages:', error);
@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
       createdAt: new Date().toISOString()
     };
 
-    const saved = db.createContactMessage(newMessage);
+    const saved = await db.createContactMessage(newMessage);
     return NextResponse.json({ message: 'Message sent successfully! Our concierge will reply shortly.', contact: saved }, { status: 201 });
   } catch (error) {
     console.error('Error sending contact message:', error);

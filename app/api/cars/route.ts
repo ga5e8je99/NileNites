@@ -9,7 +9,7 @@ export async function GET(req: NextRequest) {
     const query = searchParams.get('q') || undefined;
     const type = searchParams.get('type') || undefined;
 
-    const cars = db.getCars({ query, type });
+    const cars = await db.getCars({ query, type });
     return NextResponse.json({ cars });
   } catch (error) {
     console.error('Error fetching cars:', error);

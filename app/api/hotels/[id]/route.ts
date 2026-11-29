@@ -6,7 +6,7 @@ export async function GET(
   { params }: { params: { id: string } }
 ) {
   try {
-    const hotel = db.getHotelById(params.id);
+    const hotel = await db.getHotelById(params.id);
     if (!hotel) {
       return NextResponse.json({ error: 'Hotel not found' }, { status: 404 });
     }

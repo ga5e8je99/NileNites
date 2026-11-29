@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
     const maxPrice = searchParams.get('maxPrice') ? Number(searchParams.get('maxPrice')) : undefined;
     const rating = searchParams.get('rating') ? Number(searchParams.get('rating')) : undefined;
 
-    const hotels = db.getHotels({ query, city, minPrice, maxPrice, rating });
+    const hotels = await db.getHotels({ query, city, minPrice, maxPrice, rating });
     return NextResponse.json({ hotels });
   } catch (error) {
     console.error('Error fetching hotels:', error);
