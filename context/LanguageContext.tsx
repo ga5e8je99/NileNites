@@ -241,9 +241,6 @@ const translations: Record<Language, Record<string, string>> = {
     // Auth
     'auth.signin_title': 'تسجيل الدخول إلى حسابك',
     'auth.signin_subtitle': 'تابع حجوزاتك الفندقية ومسارات رحلاتك الخاصة في مصر',
-    'auth.demo_access': 'دخول سريع بضغطة زر للتجربة',
-    'auth.demo_guest': 'دخول كنزيل تجريبي',
-    'auth.demo_admin': 'دخول كمدير للنظام',
     'auth.email': 'البريد الإلكتروني',
     'auth.password': 'كلمة المرور',
     'auth.signin_btn': 'تسجيل الدخول إلى نايل نايتس',
@@ -496,9 +493,6 @@ const translations: Record<Language, Record<string, string>> = {
     // Auth
     'auth.signin_title': 'Sign in to your account',
     'auth.signin_subtitle': 'Access your luxury hotel bookings and private Nile itineraries',
-    'auth.demo_access': 'Fast One-Click Demo Access',
-    'auth.demo_guest': 'Demo Guest User',
-    'auth.demo_admin': 'Demo Admin',
     'auth.email': 'Email Address',
     'auth.password': 'Password',
     'auth.signin_btn': 'Sign In to NileNites',

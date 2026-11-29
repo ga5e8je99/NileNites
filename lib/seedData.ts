@@ -510,15 +510,15 @@ export const initialUsers: User[] = [
     id: "user-1",
     name: "Ahmed Gamal",
     email: "user@example.com",
-    password: bcrypt.hashSync("password123", 10),
+    password: bcrypt.hashSync(process.env.DEFAULT_USER_PASSWORD || "Guest#NileNites2026!Secured", 10),
     role: "user",
     createdAt: new Date().toISOString()
   },
   {
     id: "admin-1",
-    name: "Admin Manager",
-    email: "admin@nilenites.com",
-    password: bcrypt.hashSync("admin123", 10),
+    name: "System Administrator",
+    email: process.env.ADMIN_EMAIL || "admin@nilenites.com",
+    password: bcrypt.hashSync(process.env.ADMIN_PASSWORD || "Admin#NileNites2026!Secured", 10),
     role: "admin",
     createdAt: new Date().toISOString()
   }

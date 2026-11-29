@@ -53,10 +53,10 @@ export default function AdminLayout({
 
           <div className="pt-2 space-y-3">
             <Link
-              href="/login"
+              href="/login?redirect=/admin"
               className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2"
             >
-              <span>{isRTL ? 'تسجيل الدخول بحساب الإدارة التجريبي' : 'Sign In with Admin Account'}</span>
+              <span>{isRTL ? 'تسجيل الدخول كمسؤول نظام' : 'Sign In as Administrator'}</span>
               <ArrowRight className="w-4 h-4 rtl-flip" />
             </Link>
 

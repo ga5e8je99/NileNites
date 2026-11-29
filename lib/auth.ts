@@ -50,3 +50,22 @@ export function getUserFromRequest(request: NextRequest): User | null {
     createdAt: new Date().toISOString()
   };
 }
+
+export function requireAdmin(request: NextRequest): { user: User } | { error: string; status: number } {
+  const user = getUserFromRequest(request);
+  if (!user) {
+    return { error: 'Authentication required. Please sign in.', status: 401 };
+  }
+  if (user.role !== 'admin') {
+    return { error: 'Forbidden. Administrator privileges required.', status: 403 };
+  }
+  return { user };
+}
+
+export function requireAuth(request: NextRequest): { user: User } | { error: string; status: number } {
+  const user = getUserFromRequest(request);
+  if (!user) {
+    return { error: 'Authentication required. Please sign in.', status: 401 };
+  }
+  return { user };
+}

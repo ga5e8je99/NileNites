@@ -17,17 +17,13 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ bookings });
     }
 
-    // Normal user sees their own
+    // Normal logged-in user can only see their own
     if (user) {
       const bookings = await db.getBookings(user.id);
       return NextResponse.json({ bookings });
     }
 
-    if (requestedUserId) {
-      const bookings = await db.getBookings(requestedUserId);
-      return NextResponse.json({ bookings });
-    }
-
+    // Unauthenticated requests cannot list arbitrary user bookings
     return NextResponse.json({ bookings: [] });
   } catch (error) {
     console.error('Error fetching bookings:', error);
