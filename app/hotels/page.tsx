@@ -4,12 +4,14 @@ import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Hotel } from '@/types';
 import HotelCard from '@/components/HotelCard';
-import { Search, Filter, SlidersHorizontal, MapPin, Star, RotateCcw } from 'lucide-react';
+import { Search, SlidersHorizontal, MapPin, Star, RotateCcw } from 'lucide-react';
+import { useLanguage } from '@/context/LanguageContext';
 
 function HotelsContent() {
   const searchParams = useSearchParams();
   const initialCity = searchParams.get('city') || 'All';
   const initialQuery = searchParams.get('q') || '';
+  const { t, isRTL } = useLanguage();
 
   const [hotels, setHotels] = useState<Hotel[]>([]);
   const [loading, setLoading] = useState(true);
@@ -90,15 +92,15 @@ function HotelsContent() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       {/* Page Header */}
-      <div className="mb-10 text-center sm:text-left">
+      <div className="mb-10 text-center sm:text-start">
         <span className="text-xs uppercase font-extrabold tracking-widest text-amber-500 block mb-1">
-          Explore Egypt & Global Stays
+          {t('hotels.curated')}
         </span>
         <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight">
-          All Luxury Hotels & Resorts
+          {t('hotels.title')}
         </h1>
         <p className="text-slate-500 text-sm mt-2 max-w-2xl">
-          Browse luxury rooms, Nile palaces, beachfront villas, and historic suites with guaranteed best prices.
+          {t('hotels.subtitle')}
         </p>
       </div>
 
@@ -109,30 +111,30 @@ function HotelsContent() {
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center gap-2 font-black text-slate-900 text-base">
                 <SlidersHorizontal className="w-5 h-5 text-amber-500" />
-                <span>Filter Stays</span>
+                <span>{isRTL ? 'تصفية الفنادق' : 'Filter Stays'}</span>
               </div>
               <button
                 onClick={resetFilters}
                 className="text-xs font-semibold text-slate-400 hover:text-amber-600 flex items-center gap-1 transition"
               >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reset</span>
+                <RotateCcw className="w-3.5 h-3.5 rtl-flip" />
+                <span>{isRTL ? 'إعادة ضبط' : 'Reset'}</span>
               </button>
             </div>
 
             {/* Keyword Search */}
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                Hotel Name or Area
+                {isRTL ? 'اسم الفندق أو المنطقة' : 'Hotel Name or Area'}
               </label>
               <div className="relative">
-                <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
+                <Search className="w-4 h-4 absolute start-3 top-3 text-slate-400" />
                 <input
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="e.g. Pyramids, Zamalek..."
-                  className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-amber-500"
+                  placeholder={isRTL ? 'مثل: الأهرامات، الزمالك...' : 'e.g. Pyramids, Zamalek...'}
+                  className="w-full ps-9 pe-3 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-amber-500"
                 />
               </div>
             </div>
@@ -140,7 +142,7 @@ function HotelsContent() {
             {/* City Filter */}
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                City / Destination
+                {t('hotels.filter_city')}
               </label>
               <div className="flex flex-wrap gap-1.5">
                 {citiesList.map((c) => (
@@ -154,7 +156,7 @@ function HotelsContent() {
                         : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                     }`}
                   >
-                    {c}
+                    {c === 'All' ? (isRTL ? 'الكل' : 'All') : c}
                   </button>
                 ))}
               </div>
@@ -163,14 +165,14 @@ function HotelsContent() {
             {/* Minimum Star Rating */}
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                Minimum Rating
+                {isRTL ? 'الحد الأدنى للتقييم' : 'Minimum Rating'}
               </label>
               <div className="space-y-1.5">
                 {[
-                  { label: 'All Ratings', value: 0 },
-                  { label: '4.8+ Stars (Superb)', value: 4.8 },
-                  { label: '4.5+ Stars (Very Good)', value: 4.5 },
-                  { label: '4.0+ Stars (Good)', value: 4.0 },
+                  { label: isRTL ? 'جميع التقييمات' : 'All Ratings', value: 0 },
+                  { label: isRTL ? '4.8+ نجوم (استثنائي)' : '4.8+ Stars (Superb)', value: 4.8 },
+                  { label: isRTL ? '4.5+ نجوم (رائع جداً)' : '4.5+ Stars (Very Good)', value: 4.5 },
+                  { label: isRTL ? '4.0+ نجوم (جيد جداً)' : '4.0+ Stars (Good)', value: 4.0 },
                 ].map((item) => (
                   <label key={item.value} className="flex items-center gap-2.5 text-xs text-slate-600 cursor-pointer hover:text-slate-900">
                     <input
@@ -192,8 +194,8 @@ function HotelsContent() {
             {/* Max Price Range Slider */}
             <div>
               <div className="flex items-center justify-between text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                <span>Max Price</span>
-                <span className="text-amber-600">${maxPrice} / night</span>
+                <span>{isRTL ? 'الحد الأقصى للسعر' : 'Max Price'}</span>
+                <span className="text-amber-600">${maxPrice} {t('common.per_night')}</span>
               </div>
               <input
                 type="range"
@@ -218,21 +220,21 @@ function HotelsContent() {
           {/* Results Bar */}
           <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
             <span className="text-sm font-bold text-slate-700">
-              Showing <span className="text-amber-600">{filteredHotels.length}</span> accommodations
+              {isRTL ? `عرض ${filteredHotels.length} فندق ومنتجع` : `Showing ${filteredHotels.length} accommodations`}
             </span>
 
             {/* Sort Dropdown */}
             <div className="flex items-center gap-2 text-xs">
-              <span className="text-slate-400 font-semibold">Sort by:</span>
+              <span className="text-slate-400 font-semibold">{isRTL ? 'ترتيب حسب:' : 'Sort by:'}</span>
               <select
                 value={sortBy}
                 onChange={(e: any) => setSortBy(e.target.value)}
                 className="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold text-slate-800 focus:outline-none focus:border-amber-500"
               >
-                <option value="recommended">Recommended</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-                <option value="rating">Highest Rating</option>
+                <option value="recommended">{isRTL ? 'الموصى به' : 'Recommended'}</option>
+                <option value="price-asc">{isRTL ? 'السعر: من الأقل للأعلى' : 'Price: Low to High'}</option>
+                <option value="price-desc">{isRTL ? 'السعر: من الأعلى للأقل' : 'Price: High to Low'}</option>
+                <option value="rating">{isRTL ? 'الأعلى تقييماً' : 'Highest Rating'}</option>
               </select>
             </div>
           </div>
@@ -241,20 +243,20 @@ function HotelsContent() {
           {loading ? (
             <div className="py-24 text-center">
               <div className="w-10 h-10 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-              <p className="text-sm text-slate-500">Loading fine accommodations...</p>
+              <p className="text-sm text-slate-500">{t('common.loading')}</p>
             </div>
           ) : filteredHotels.length === 0 ? (
             <div className="py-20 text-center rounded-3xl bg-white border border-dashed border-slate-300 p-8 space-y-3">
               <MapPin className="w-12 h-12 text-slate-300 mx-auto" />
-              <h3 className="text-lg font-bold text-slate-800">No hotels matched your criteria</h3>
+              <h3 className="text-lg font-bold text-slate-800">{t('hotels.no_results')}</h3>
               <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                Try expanding your price range, searching for another city, or resetting your filters.
+                {isRTL ? 'جرب توسيع نطاق السعر، أو البحث عن مدينة أخرى، أو إعادة تعيين عوامل التصفية.' : 'Try expanding your price range, searching for another city, or resetting your filters.'}
               </p>
               <button
                 onClick={resetFilters}
                 className="mt-2 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800"
               >
-                Reset All Filters
+                {isRTL ? 'إعادة تعيين الفلاتر' : 'Reset All Filters'}
               </button>
             </div>
           ) : (
@@ -282,4 +284,3 @@ export default function HotelsPage() {
     </Suspense>
   );
 }
-

@@ -4,15 +4,14 @@ import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
-import { Hotel, Car, Tour, Room, Booking } from '@/types';
+import { useLanguage } from '@/context/LanguageContext';
+import { Hotel, Car, Tour, Booking } from '@/types';
 import { formatCurrency, calculateNights } from '@/lib/utils';
 import { 
   CheckCircle2, 
   CreditCard, 
   Banknote, 
   ShieldCheck, 
-  Calendar, 
-  Users, 
   MapPin, 
   ArrowLeft, 
   ArrowRight, 
@@ -25,6 +24,7 @@ function BookingContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { user } = useAuth();
+  const { t, isRTL } = useLanguage();
 
   const type = (searchParams.get('type') || 'hotel') as 'hotel' | 'car' | 'tour';
   const itemId = searchParams.get('id') || '';
@@ -44,7 +44,6 @@ function BookingContent() {
   const [selectedTourPkgId, setSelectedTourPkgId] = useState('');
 
   // Default dates: tomorrow to +3 days
-  const today = new Date().toISOString().split('T')[0];
   const [startDate, setStartDate] = useState('2026-12-05');
   const [endDate, setEndDate] = useState('2026-12-08');
   const [guestsCount, setGuestsCount] = useState(2);
@@ -142,7 +141,7 @@ function BookingContent() {
       const subtotal = rate * nights;
       const taxes = Math.round(subtotal * 0.12);
       const total = subtotal + taxes;
-      return { itemName: hotel.name, itemImage: hotel.image, location: hotel.location, unitName: selectedRoom?.name || 'Deluxe Room', rate, unitsCount: nights, unitLabel: 'Nights', subtotal, taxes, total };
+      return { itemName: hotel.name, itemImage: hotel.image, location: hotel.location, unitName: selectedRoom?.name || (isRTL ? 'غرفة ديلوكس فاخرة' : 'Deluxe Room'), rate, unitsCount: nights, unitLabel: isRTL ? 'ليالي' : 'Nights', subtotal, taxes, total };
     }
 
     if (type === 'car' && car) {
@@ -152,7 +151,7 @@ function BookingContent() {
       const subtotal = rate * days;
       const taxes = Math.round(subtotal * 0.10);
       const total = subtotal + taxes;
-      return { itemName: car.name, itemImage: car.image, location: car.location, unitName: selectedModel?.type || 'Sedan', rate, unitsCount: days, unitLabel: 'Days', subtotal, taxes, total };
+      return { itemName: car.name, itemImage: car.image, location: car.location, unitName: selectedModel?.type || (isRTL ? 'سيدان فاخرة' : 'Sedan'), rate, unitsCount: days, unitLabel: isRTL ? 'أيام' : 'Days', subtotal, taxes, total };
     }
 
     if (type === 'tour' && tour) {
@@ -161,10 +160,10 @@ function BookingContent() {
       const subtotal = rate * guestsCount;
       const taxes = 0;
       const total = subtotal;
-      return { itemName: tour.name, itemImage: tour.image, location: tour.location, unitName: selectedPkg?.type || 'Standard Package', rate, unitsCount: guestsCount, unitLabel: 'Guests', subtotal, taxes, total };
+      return { itemName: tour.name, itemImage: tour.image, location: tour.location, unitName: selectedPkg?.type || (isRTL ? 'الباقة المميزة' : 'Standard Package'), rate, unitsCount: guestsCount, unitLabel: isRTL ? 'أفراد' : 'Guests', subtotal, taxes, total };
     }
 
-    return { itemName: 'Luxury Egyptian Reservation', itemImage: '/img/Icon.png', location: 'Cairo, Egypt', unitName: 'Standard', rate: 100, unitsCount: 1, unitLabel: 'Unit', subtotal: 100, taxes: 10, total: 110 };
+    return { itemName: isRTL ? 'حجز مصري فاخر' : 'Luxury Egyptian Reservation', itemImage: '/img/Icon.png', location: 'Cairo, Egypt', unitName: isRTL ? 'باقة قياسية' : 'Standard', rate: 100, unitsCount: 1, unitLabel: isRTL ? 'وحدة' : 'Unit', subtotal: 100, taxes: 10, total: 110 };
   };
 
   const pricing = calculatePricing();
@@ -182,7 +181,7 @@ function BookingContent() {
         itemLocation: pricing.location,
         totalPrice: pricing.total,
         paymentMethod,
-        userName: guestName || 'Guest Traveler',
+        userName: guestName || (isRTL ? 'نزيل نايل نايتس' : 'Guest Traveler'),
         userEmail: guestEmail,
         userPhone: guestPhone,
         details: {
@@ -206,13 +205,13 @@ function BookingContent() {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to complete booking');
+        throw new Error(data.error || (isRTL ? 'فشل إتمام الحجز' : 'Failed to complete booking'));
       }
 
       setConfirmedBooking(data.booking);
       setStep(4);
     } catch (err: any) {
-      setErrorMsg(err.message || 'Error processing reservation');
+      setErrorMsg(err.message || (isRTL ? 'حدث خطأ أثناء معالجة الحجز' : 'Error processing reservation'));
     } finally {
       setIsSubmitting(false);
     }
@@ -222,7 +221,7 @@ function BookingContent() {
     return (
       <div className="py-32 text-center">
         <div className="w-10 h-10 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-        <p className="text-sm text-slate-500">Preparing your booking sanctuary...</p>
+        <p className="text-sm text-slate-500">{t('common.loading')}</p>
       </div>
     );
   }
@@ -238,11 +237,11 @@ function BookingContent() {
               onClick={() => step > 1 ? setStep((step - 1) as any) : router.back()}
               className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-slate-900 transition"
             >
-              <ArrowLeft className="w-4 h-4" />
-              <span>{step === 1 ? 'Back' : 'Previous Step'}</span>
+              <ArrowLeft className="w-4 h-4 rtl-flip" />
+              <span>{step === 1 ? t('common.back') : (isRTL ? 'الخطوة السابقة' : 'Previous Step')}</span>
             </button>
             <span className="text-xs font-bold text-amber-600 uppercase tracking-widest">
-              Step {step} of 3
+              {isRTL ? `الخطوة ${step} من 3` : `Step ${step} of 3`}
             </span>
           </div>
 
@@ -265,17 +264,19 @@ function BookingContent() {
             <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-6">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-amber-500 block mb-1">
-                  Step 1
+                  {isRTL ? 'الخطوة الأولى' : 'Step 1'}
                 </span>
-                <h2 className="text-2xl font-black text-slate-900">Customise Your Reservation</h2>
-                <p className="text-xs text-slate-500 mt-1">Select your preferred dates, unit type, and guest occupancy.</p>
+                <h2 className="text-2xl font-black text-slate-900">{t('book.step1')}</h2>
+                <p className="text-xs text-slate-500 mt-1">
+                  {isRTL ? 'اختر فئة الغرفة والتواريخ المطلوبة وعدد الضيوف.' : 'Select your preferred dates, unit type, and guest occupancy.'}
+                </p>
               </div>
 
               {/* Unit Selection */}
               {type === 'hotel' && hotel && (
                 <div className="space-y-3">
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                    Select Room Category
+                    {t('book.select_room')}
                   </label>
                   <div className="space-y-2">
                     {hotel.rooms.map((r) => (
@@ -290,9 +291,9 @@ function BookingContent() {
                       >
                         <div>
                           <h4 className="text-sm font-bold text-slate-900">{r.name}</h4>
-                          <p className="text-xs text-slate-500">{r.bedSize} • Up to {r.maxPeople} guests</p>
+                          <p className="text-xs text-slate-500">{r.bedSize} • {isRTL ? `حتى ${r.maxPeople} ضيوف` : `Up to ${r.maxPeople} guests`}</p>
                         </div>
-                        <span className="text-sm font-black text-slate-900">{formatCurrency(r.price)}/nt</span>
+                        <span className="text-sm font-black text-slate-900">{formatCurrency(r.price)} {t('common.per_night')}</span>
                       </div>
                     ))}
                   </div>
@@ -302,7 +303,7 @@ function BookingContent() {
               {type === 'car' && car && (
                 <div className="space-y-3">
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                    Select Car Trim / Package
+                    {t('cars.trims')}
                   </label>
                   <div className="space-y-2">
                     {car.models.map((m) => (
@@ -319,7 +320,7 @@ function BookingContent() {
                           <h4 className="text-sm font-bold text-slate-900">{m.type}</h4>
                           <p className="text-xs text-slate-500">{m.features}</p>
                         </div>
-                        <span className="text-sm font-black text-slate-900">{formatCurrency(m.price)}/day</span>
+                        <span className="text-sm font-black text-slate-900">{formatCurrency(m.price)} {t('common.per_day')}</span>
                       </div>
                     ))}
                   </div>
@@ -329,7 +330,7 @@ function BookingContent() {
               {type === 'tour' && tour && (
                 <div className="space-y-3">
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                    Select Excursion Package
+                    {t('tours.packages')}
                   </label>
                   <div className="space-y-2">
                     {tour.packages.map((p) => (
@@ -346,7 +347,7 @@ function BookingContent() {
                           <h4 className="text-sm font-bold text-slate-900">{p.type}</h4>
                           <p className="text-xs text-slate-500">{p.duration} • {p.highlights}</p>
                         </div>
-                        <span className="text-sm font-black text-slate-900">{formatCurrency(p.price)}/person</span>
+                        <span className="text-sm font-black text-slate-900">{formatCurrency(p.price)} {t('common.per_package')}</span>
                       </div>
                     ))}
                   </div>
@@ -357,7 +358,7 @@ function BookingContent() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    {type === 'tour' ? 'Tour Date' : 'Check-In / Pickup Date'}
+                    {type === 'tour' ? (isRTL ? 'تاريخ انطلاق الرحلة' : 'Tour Date') : t('book.checkin_date')}
                   </label>
                   <input
                     type="date"
@@ -371,7 +372,7 @@ function BookingContent() {
                 {type !== 'tour' && (
                   <div>
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                      Check-Out / Return Date
+                      {t('book.checkout_date')}
                     </label>
                     <input
                       type="date"
@@ -385,18 +386,18 @@ function BookingContent() {
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    Number of {type === 'car' ? 'Drivers/Passengers' : 'Travelers'}
+                    {t('book.guests_count')}
                   </label>
                   <select
                     value={guestsCount}
                     onChange={(e) => setGuestsCount(Number(e.target.value))}
                     className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-amber-500"
                   >
-                    <option value={1}>1 Person</option>
-                    <option value={2}>2 Persons</option>
-                    <option value={3}>3 Persons</option>
-                    <option value={4}>4 Persons</option>
-                    <option value={5}>5+ Persons</option>
+                    <option value={1}>{isRTL ? 'ضيف واحد' : '1 Person'}</option>
+                    <option value={2}>{isRTL ? 'ضيفان (2)' : '2 Persons'}</option>
+                    <option value={3}>{isRTL ? '3 ضيوف' : '3 Persons'}</option>
+                    <option value={4}>{isRTL ? '4 ضيوف' : '4 Persons'}</option>
+                    <option value={5}>{isRTL ? '5 ضيوف فأكثر' : '5+ Persons'}</option>
                   </select>
                 </div>
               </div>
@@ -406,8 +407,8 @@ function BookingContent() {
                 onClick={() => setStep(2)}
                 className="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-amber-500 hover:text-slate-950 text-white font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2 shadow-lg"
               >
-                <span>Continue to Guest Details</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>{isRTL ? 'المتابعة إلى بيانات النزيل' : 'Continue to Guest Details'}</span>
+                <ArrowRight className="w-4 h-4 rtl-flip" />
               </button>
             </div>
           )}
@@ -417,28 +418,30 @@ function BookingContent() {
             <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-6">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-amber-500 block mb-1">
-                  Step 2
+                  {isRTL ? 'الخطوة الثانية' : 'Step 2'}
                 </span>
-                <h2 className="text-2xl font-black text-slate-900">Lead Guest & Contact Details</h2>
-                <p className="text-xs text-slate-500 mt-1">We will transmit your voucher confirmation to this email.</p>
+                <h2 className="text-2xl font-black text-slate-900">{t('book.guest_info')}</h2>
+                <p className="text-xs text-slate-500 mt-1">
+                  {isRTL ? 'سيتم إرسال قسيمة وتأكيد الحجز الفوري إلى بريدك الإلكتروني.' : 'We will transmit your voucher confirmation to this email.'}
+                </p>
               </div>
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Full Name</label>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">{t('book.full_name')}</label>
                   <input
                     type="text"
                     required
                     value={guestName}
                     onChange={(e) => setGuestName(e.target.value)}
-                    placeholder="Ahmed Gamal"
+                    placeholder={isRTL ? 'أحمد جمال' : 'Ahmed Gamal'}
                     className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-amber-500"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Email Address</label>
+                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">{t('book.email_address')}</label>
                     <input
                       type="email"
                       required
@@ -449,7 +452,7 @@ function BookingContent() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Phone Number (WhatsApp)</label>
+                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">{t('book.phone_number')}</label>
                     <input
                       type="tel"
                       required
@@ -462,12 +465,12 @@ function BookingContent() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Special Requests (Optional)</label>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">{t('book.special_requests')}</label>
                   <textarea
                     rows={3}
                     value={specialRequests}
                     onChange={(e) => setSpecialRequests(e.target.value)}
-                    placeholder="High floor, early check-in, dietary restrictions, airport pickup details..."
+                    placeholder={isRTL ? 'طابق مرتفع، سرير إضافي، استقبال في المطار، إطلالة خاصة...' : 'High floor, early check-in, dietary restrictions, airport pickup details...'}
                     className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-amber-500"
                   />
                 </div>
@@ -477,15 +480,15 @@ function BookingContent() {
                 type="button"
                 onClick={() => {
                   if (!guestName || !guestEmail) {
-                    alert('Please provide your name and email address.');
+                    alert(isRTL ? 'يرجى إدخال الاسم والبريد الإلكتروني.' : 'Please provide your name and email address.');
                     return;
                   }
                   setStep(3);
                 }}
                 className="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-amber-500 hover:text-slate-950 text-white font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2 shadow-lg"
               >
-                <span>Proceed to Secure Checkout</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>{isRTL ? 'المتابعة إلى الدفع الآمن' : 'Proceed to Secure Checkout'}</span>
+                <ArrowRight className="w-4 h-4 rtl-flip" />
               </button>
             </div>
           )}
@@ -495,10 +498,12 @@ function BookingContent() {
             <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-6">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-amber-500 block mb-1">
-                  Step 3
+                  {isRTL ? 'الخطوة الثالثة' : 'Step 3'}
                 </span>
-                <h2 className="text-2xl font-black text-slate-900">Secure Payment Checkout</h2>
-                <p className="text-xs text-slate-500 mt-1">Choose your preferred payment method. Encrypted with 256-bit SSL.</p>
+                <h2 className="text-2xl font-black text-slate-900">{t('book.payment_method')}</h2>
+                <p className="text-xs text-slate-500 mt-1">
+                  {isRTL ? 'اختر طريقة الدفع المناسبة. اتصال مشفر بمعايير بنكية 256-bit SSL.' : 'Choose your preferred payment method. Encrypted with 256-bit SSL.'}
+                </p>
               </div>
 
               {errorMsg && (
@@ -518,7 +523,7 @@ function BookingContent() {
                 >
                   <CreditCard className="w-5 h-5 text-amber-500" />
                   <div>
-                    <h4 className="text-xs font-bold text-slate-900">Credit / Debit Card</h4>
+                    <h4 className="text-xs font-bold text-slate-900">{t('book.credit_card')}</h4>
                     <p className="text-[10px] text-slate-400">Visa, Mastercard, Amex</p>
                   </div>
                 </div>
@@ -533,8 +538,8 @@ function BookingContent() {
                 >
                   <Banknote className="w-5 h-5 text-emerald-500" />
                   <div>
-                    <h4 className="text-xs font-bold text-slate-900">Pay on Arrival / Cash</h4>
-                    <p className="text-[10px] text-slate-400">Guaranteed with phone check</p>
+                    <h4 className="text-xs font-bold text-slate-900">{t('book.cash_on_arrival')}</h4>
+                    <p className="text-[10px] text-slate-400">{isRTL ? 'مضمون بتأكيد فوري' : 'Guaranteed with phone check'}</p>
                   </div>
                 </div>
               </div>
@@ -542,35 +547,41 @@ function BookingContent() {
               {paymentMethod === 'credit_card' && (
                 <div className="space-y-4 pt-2">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Cardholder Name</label>
+                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                      {isRTL ? 'اسم حامل البطاقة' : 'Cardholder Name'}
+                    </label>
                     <input
                       type="text"
                       required
                       value={cardHolder}
                       onChange={(e) => setCardHolder(e.target.value)}
-                      placeholder="Ahmed Gamal"
+                      placeholder={isRTL ? 'أحمد جمال' : 'Ahmed Gamal'}
                       className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-amber-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Card Number</label>
+                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                      {isRTL ? 'رقم البطاقة البنكية' : 'Card Number'}
+                    </label>
                     <div className="relative">
-                      <CreditCard className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
+                      <CreditCard className="w-4 h-4 absolute start-3 top-3 text-slate-400" />
                       <input
                         type="text"
                         required
                         value={cardNumber}
                         onChange={(e) => setCardNumber(e.target.value)}
                         placeholder="4532 •••• •••• 8892"
-                        className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-amber-500"
+                        className="w-full ps-9 pe-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-amber-500"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Expiry Date</label>
+                      <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                        {isRTL ? 'تاريخ الانتهاء' : 'Expiry Date'}
+                      </label>
                       <input
                         type="text"
                         required
@@ -581,7 +592,9 @@ function BookingContent() {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">CVV / CVC</label>
+                      <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                        {isRTL ? 'رمز الأمان (CVV)' : 'CVV / CVC'}
+                      </label>
                       <input
                         type="password"
                         required
@@ -597,8 +610,10 @@ function BookingContent() {
               )}
 
               <div className="flex items-center gap-2 text-xs text-slate-500 pt-2">
-                <Lock className="w-4 h-4 text-emerald-500" />
-                <span>Your payment data is securely handled with end-to-end bank standard encryption.</span>
+                <Lock className="w-4 h-4 text-emerald-500 shrink-0" />
+                <span>
+                  {isRTL ? 'بيانات الدفع مشفرة ومؤمنة بالكامل وفق أعلى المعايير البنكية العالمية.' : 'Your payment data is securely handled with end-to-end bank standard encryption.'}
+                </span>
               </div>
 
               <button
@@ -607,7 +622,9 @@ function BookingContent() {
                 onClick={handleConfirmReservation}
                 className="w-full py-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-sm uppercase tracking-wider transition shadow-xl shadow-amber-500/25 flex items-center justify-center gap-2 disabled:opacity-50"
               >
-                <span>{isSubmitting ? 'Confirming with NileNites...' : `Confirm & Pay ${formatCurrency(pricing.total)}`}</span>
+                <span>
+                  {isSubmitting ? t('book.processing') : `${isRTL ? 'تأكيد الحجز والدفع' : 'Confirm & Pay'} ${formatCurrency(pricing.total)}`}
+                </span>
                 <CheckCircle2 className="w-4 h-4" />
               </button>
             </div>
@@ -623,18 +640,22 @@ function BookingContent() {
                     NN
                   </div>
                   <div>
-                    <h2 className="text-2xl font-black text-slate-900 tracking-tight">NileNites Luxury Voucher</h2>
-                    <p className="text-xs text-slate-400">Official Pharaonic Travel Confirmation</p>
+                    <h2 className="text-2xl font-black text-slate-900 tracking-tight">
+                      {isRTL ? 'قسيمة حجز نايل نايتس الملكية' : 'NileNites Luxury Voucher'}
+                    </h2>
+                    <p className="text-xs text-slate-400">
+                      {isRTL ? 'وثيقة الحجز السياحي المعتمدة في مصر' : 'Official Pharaonic Travel Confirmation'}
+                    </p>
                   </div>
                 </div>
 
-                <div className="text-center sm:text-right">
+                <div className="text-center sm:text-end">
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold text-xs border border-emerald-200">
                     <CheckCircle2 className="w-4 h-4" />
-                    <span>Booking Confirmed</span>
+                    <span>{isRTL ? 'تم تأكيد الحجز بنجاح' : 'Booking Confirmed'}</span>
                   </div>
                   <p className="text-xs text-slate-500 font-mono mt-1 font-bold">
-                    Ref: <span className="text-slate-900">{confirmedBooking.id}</span>
+                    {t('book.voucher_code')}: <span className="text-slate-900">{confirmedBooking.id}</span>
                   </p>
                 </div>
               </div>
@@ -642,7 +663,9 @@ function BookingContent() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-4">
                   <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Reserved Property / Service</span>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      {isRTL ? 'تفاصيل الخدمة أو الفندق' : 'Reserved Property / Service'}
+                    </span>
                     <h3 className="text-xl font-black text-slate-900 mt-1">{confirmedBooking.itemName}</h3>
                     <p className="text-xs text-slate-500 flex items-center gap-1 mt-1">
                       <MapPin className="w-3.5 h-3.5 text-amber-500" />
@@ -652,24 +675,24 @@ function BookingContent() {
 
                   <div className="p-4 rounded-2xl bg-slate-50 space-y-2 text-xs">
                     <div className="flex justify-between">
-                      <span className="text-slate-500">Reserved Option:</span>
+                      <span className="text-slate-500">{isRTL ? 'الفئة المختارة:' : 'Reserved Option:'}</span>
                       <span className="font-bold text-slate-800">
                         {confirmedBooking.details.roomName || confirmedBooking.details.carModel || confirmedBooking.details.tourPackage}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500">Dates:</span>
+                      <span className="text-slate-500">{t('common.date')}:</span>
                       <span className="font-bold text-slate-800">
-                        {confirmedBooking.details.startDate} {confirmedBooking.details.endDate ? `to ${confirmedBooking.details.endDate}` : ''}
+                        {confirmedBooking.details.startDate} {confirmedBooking.details.endDate ? `${isRTL ? 'إلى' : 'to'} ${confirmedBooking.details.endDate}` : ''}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500">Guests / Travelers:</span>
-                      <span className="font-bold text-slate-800">{confirmedBooking.details.guests || 2} Persons</span>
+                      <span className="text-slate-500">{isRTL ? 'عدد الضيوف:' : 'Guests / Travelers:'}</span>
+                      <span className="font-bold text-slate-800">{confirmedBooking.details.guests || 2} {isRTL ? 'أفراد' : 'Persons'}</span>
                     </div>
                     {confirmedBooking.details.specialRequests && (
                       <div className="pt-2 border-t border-slate-200 text-slate-600">
-                        <strong>Notes:</strong> {confirmedBooking.details.specialRequests}
+                        <strong>{isRTL ? 'ملاحظات خاصة:' : 'Notes:'}</strong> {confirmedBooking.details.specialRequests}
                       </div>
                     )}
                   </div>
@@ -677,20 +700,24 @@ function BookingContent() {
 
                 <div className="space-y-4">
                   <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Guest Information</span>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      {t('book.guest_info')}
+                    </span>
                     <h4 className="text-base font-bold text-slate-900 mt-1">{confirmedBooking.userName}</h4>
                     <p className="text-xs text-slate-500">{confirmedBooking.userEmail}</p>
-                    <p className="text-xs text-slate-500">{confirmedBooking.userPhone}</p>
+                    <p className="text-xs text-slate-500" dir="ltr">{confirmedBooking.userPhone}</p>
                   </div>
 
                   <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-between">
                     <div>
-                      <span className="text-xs text-amber-900 font-bold block">Total Amount Paid</span>
+                      <span className="text-xs text-amber-900 font-bold block">{t('book.total_amount')}</span>
                       <span className="text-2xl font-black text-slate-950">{formatCurrency(confirmedBooking.totalPrice)}</span>
                     </div>
                     <div className="p-2 bg-white rounded-xl shadow-sm text-center">
                       <QrCode className="w-12 h-12 text-slate-900" />
-                      <span className="text-[9px] font-mono font-bold text-slate-600">SCAN AT DESK</span>
+                      <span className="text-[9px] font-mono font-bold text-slate-600">
+                        {isRTL ? 'مسح في الاستقبال' : 'SCAN AT DESK'}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -702,7 +729,7 @@ function BookingContent() {
                   className="px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center gap-2 transition"
                 >
                   <Printer className="w-4 h-4" />
-                  <span>Print Booking Voucher</span>
+                  <span>{t('book.print_btn')}</span>
                 </button>
 
                 <div className="flex items-center gap-3">
@@ -710,13 +737,13 @@ function BookingContent() {
                     href="/dashboard"
                     className="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition shadow-md"
                   >
-                    View in My Bookings
+                    {t('book.go_dashboard')}
                   </Link>
                   <Link
                     href="/"
                     className="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow-md"
                   >
-                    Return to Home
+                    {t('nav.home')}
                   </Link>
                 </div>
               </div>
@@ -729,10 +756,10 @@ function BookingContent() {
         {step !== 4 && (
           <div className="lg:col-span-5 sticky top-28 space-y-6">
             <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-6">
-              <h3 className="text-lg font-black text-slate-900">Booking Summary</h3>
+              <h3 className="text-lg font-black text-slate-900">{t('book.order_summary')}</h3>
 
               <div className="flex gap-4 items-center">
-                <div className="w-20 h-20 rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0">
+                <div className="w-20 h-20 rounded-2xl overflow-hidden bg-slate-100 shrink-0">
                   <img
                     src={pricing.itemImage}
                     alt={pricing.itemName}
@@ -753,31 +780,31 @@ function BookingContent() {
 
               <div className="pt-4 border-t border-slate-100 space-y-2 text-xs">
                 <div className="flex justify-between text-slate-600">
-                  <span>Base Rate:</span>
+                  <span>{isRTL ? 'السعر الأساسي:' : 'Base Rate:'}</span>
                   <span>{formatCurrency(pricing.rate)}</span>
                 </div>
                 <div className="flex justify-between text-slate-600">
-                  <span>Duration / Quantity:</span>
+                  <span>{isRTL ? 'المدة / الكمية:' : 'Duration / Quantity:'}</span>
                   <span>{pricing.unitsCount} {pricing.unitLabel}</span>
                 </div>
                 <div className="flex justify-between text-slate-600">
-                  <span>Subtotal:</span>
+                  <span>{t('book.subtotal')}:</span>
                   <span>{formatCurrency(pricing.subtotal)}</span>
                 </div>
                 <div className="flex justify-between text-slate-600">
-                  <span>Taxes & Tourist Tourism Fees:</span>
-                  <span>{pricing.taxes > 0 ? formatCurrency(pricing.taxes) : 'Included'}</span>
+                  <span>{t('book.taxes')}:</span>
+                  <span>{pricing.taxes > 0 ? formatCurrency(pricing.taxes) : (isRTL ? 'مشمولة' : 'Included')}</span>
                 </div>
                 <div className="pt-3 border-t border-slate-200 flex justify-between items-baseline">
-                  <span className="text-sm font-black text-slate-900">Total Price</span>
+                  <span className="text-sm font-black text-slate-900">{t('book.total_amount')}</span>
                   <span className="text-2xl font-black text-amber-600">{formatCurrency(pricing.total)}</span>
                 </div>
               </div>
 
               <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-900 flex items-start gap-2.5">
-                <ShieldCheck className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+                <ShieldCheck className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <span>
-                  No booking fee! Free cancellation up to 24 hours before check-in or pickup.
+                  {isRTL ? 'لا توجد أي رسوم حجز إضافية! إلغاء مجاني حتى 24 ساعة قبل موعد الوصول.' : 'No booking fee! Free cancellation up to 24 hours before check-in or pickup.'}
                 </span>
               </div>
             </div>
@@ -802,4 +829,3 @@ export default function BookingPage() {
     </Suspense>
   );
 }
-

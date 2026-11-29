@@ -5,22 +5,19 @@ import Link from 'next/link';
 import { Booking } from '@/types';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import AdminStatCard from '@/components/admin/AdminStatCard';
+import { useLanguage } from '@/context/LanguageContext';
 import { 
   DollarSign, 
-  Users, 
   Hotel, 
   Calendar, 
   CheckCircle2, 
   XCircle, 
-  TrendingUp, 
-  Car,
-  Compass,
-  ArrowRight,
-  Clock,
-  ExternalLink
+  Compass, 
+  ArrowRight
 } from 'lucide-react';
 
 export default function AdminOverviewPage() {
+  const { t, isRTL } = useLanguage();
   const [stats, setStats] = useState<any>(null);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
@@ -81,47 +78,49 @@ export default function AdminOverviewPage() {
       <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-slate-900 via-slate-800 to-amber-950 text-white relative overflow-hidden shadow-xl">
         <div className="relative z-10 space-y-2 max-w-2xl">
           <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-400 border border-amber-500/30 inline-block">
-            Executive Summary
+            {isRTL ? 'ملخص العمليات التنفيذية' : 'Executive Summary'}
           </span>
           <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-            Welcome to NileNites Admin Control
+            {isRTL ? 'مرحباً بك في مركز إدارة نايل نايتس' : 'Welcome to NileNites Admin Control'}
           </h2>
           <p className="text-xs sm:text-sm text-slate-300">
-            Monitor real-time hospitality reservations, luxury fleet dispatch, Nile cruise bookings, and guest service metrics across Cairo, Luxor, Aswan, and Sharm El-Sheikh.
+            {isRTL 
+              ? 'متابعة لحظية للحجوزات الفندقية المؤكدة، أسطول الليموزين والسيارات الفارهة، رحلات كروز النيل في القاهرة والأقصر وأسوان وشرم الشيخ.'
+              : 'Monitor real-time hospitality reservations, luxury fleet dispatch, Nile cruise bookings, and guest service metrics across Cairo, Luxor, Aswan, and Sharm El-Sheikh.'}
           </p>
         </div>
-        <div className="absolute -right-10 -bottom-10 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -end-10 -bottom-10 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
       </div>
 
       {/* KPI Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <AdminStatCard
-          title="Total Gross Revenue"
+          title={t('admin.total_revenue')}
           value={stats ? formatCurrency(stats.totalRevenue) : '$0'}
-          subtitle="All confirmed and active bookings"
+          subtitle={isRTL ? 'كافة الحجوزات المؤكدة والنشطة' : 'All confirmed and active bookings'}
           icon={DollarSign}
-          trend="+18.4% vs last period"
+          trend="+18.4%"
           color="emerald"
         />
         <AdminStatCard
-          title="Total Reservations"
+          title={t('admin.total_reservations')}
           value={stats?.totalBookings ?? bookings.length}
-          subtitle={`${stats?.confirmedCount ?? 0} confirmed, ${stats?.pendingCount ?? 0} pending`}
+          subtitle={`${stats?.confirmedCount ?? 0} ${t('admin.confirmed')}, ${stats?.pendingCount ?? 0} ${t('admin.pending')}`}
           icon={Calendar}
-          trend={`${stats?.confirmedCount ?? 0} confirmed`}
+          trend={`${stats?.confirmedCount ?? 0} ${t('admin.confirmed')}`}
           color="amber"
         />
         <AdminStatCard
-          title="Hotels & Suites"
+          title={t('admin.hotels')}
           value={stats?.totalHotels ?? 8}
-          subtitle="5-Star luxury properties"
+          subtitle={isRTL ? 'فنادق ومنتجعات 5 نجوم' : '5-Star luxury properties'}
           icon={Hotel}
           color="blue"
         />
         <AdminStatCard
-          title="Fleet & Nile Cruises"
+          title={isRTL ? 'الأسطول والرحلات النيلية' : 'Fleet & Nile Cruises'}
           value={(stats?.totalCars ?? 5) + (stats?.totalTours ?? 4)}
-          subtitle="Luxury sedans & private cruise vessels"
+          subtitle={isRTL ? 'سيارات VIP وبواخر نيلية خاصة' : 'Luxury sedans & private cruise vessels'}
           icon={Compass}
           color="purple"
         />
@@ -135,11 +134,11 @@ export default function AdminOverviewPage() {
         >
           <div className="space-y-1">
             <h3 className="font-extrabold text-sm text-slate-900 group-hover:text-amber-600 transition">
-              Manage Bookings
+              {t('admin.bookings')}
             </h3>
-            <p className="text-xs text-slate-500">Filter, confirm, or cancel reservations</p>
+            <p className="text-xs text-slate-500">{isRTL ? 'تصفية، تأكيد، أو إلغاء الحجوزات' : 'Filter, confirm, or cancel reservations'}</p>
           </div>
-          <ArrowRight className="w-5 h-5 text-slate-400 group-hover:text-amber-500 group-hover:translate-x-1 transition-all" />
+          <ArrowRight className="w-5 h-5 text-slate-400 group-hover:text-amber-500 group-hover:translate-x-1 transition-all rtl-flip" />
         </Link>
 
         <Link
@@ -148,11 +147,11 @@ export default function AdminOverviewPage() {
         >
           <div className="space-y-1">
             <h3 className="font-extrabold text-sm text-slate-900 group-hover:text-amber-600 transition">
-              Hotels & Suites Inventory
+              {t('admin.hotels')}
             </h3>
-            <p className="text-xs text-slate-500">Inspect room categories, cities & rates</p>
+            <p className="text-xs text-slate-500">{isRTL ? 'معاينة الغرف والمدن والأسعار' : 'Inspect room categories, cities & rates'}</p>
           </div>
-          <ArrowRight className="w-5 h-5 text-slate-400 group-hover:text-amber-500 group-hover:translate-x-1 transition-all" />
+          <ArrowRight className="w-5 h-5 text-slate-400 group-hover:text-amber-500 group-hover:translate-x-1 transition-all rtl-flip" />
         </Link>
 
         <Link
@@ -161,11 +160,11 @@ export default function AdminOverviewPage() {
         >
           <div className="space-y-1">
             <h3 className="font-extrabold text-sm text-slate-900 group-hover:text-amber-600 transition">
-              Reviews & Inquiries
+              {t('admin.feedback')}
             </h3>
-            <p className="text-xs text-slate-500">Guest testimonials and contact messages</p>
+            <p className="text-xs text-slate-500">{isRTL ? 'تقييمات النزلاء ورسائل الكونسيرج' : 'Guest testimonials and contact messages'}</p>
           </div>
-          <ArrowRight className="w-5 h-5 text-slate-400 group-hover:text-amber-500 group-hover:translate-x-1 transition-all" />
+          <ArrowRight className="w-5 h-5 text-slate-400 group-hover:text-amber-500 group-hover:translate-x-1 transition-all rtl-flip" />
         </Link>
       </div>
 
@@ -173,38 +172,38 @@ export default function AdminOverviewPage() {
       <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div className="p-6 border-b border-slate-100 flex items-center justify-between">
           <div>
-            <h3 className="text-base font-black text-slate-900">Latest Guest Reservations</h3>
-            <p className="text-xs text-slate-500">Most recent bookings across Egypt</p>
+            <h3 className="text-base font-black text-slate-900">{t('admin.recent_bookings')}</h3>
+            <p className="text-xs text-slate-500">{isRTL ? 'أحدث الحجوزات المسجلة عبر النظام في مصر' : 'Most recent bookings across Egypt'}</p>
           </div>
           <Link
             href="/admin/bookings"
             className="text-xs font-bold text-amber-600 hover:text-amber-700 flex items-center gap-1 transition"
           >
-            <span>View All ({bookings.length})</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <span>{isRTL ? `عرض الكل (${bookings.length})` : `View All (${bookings.length})`}</span>
+            <ArrowRight className="w-3.5 h-3.5 rtl-flip" />
           </Link>
         </div>
 
         {loading ? (
           <div className="p-12 text-center text-xs font-bold text-slate-400">
-            Loading reservations...
+            {t('common.loading')}
           </div>
         ) : recentBookings.length === 0 ? (
           <div className="p-12 text-center text-xs text-slate-500">
-            No bookings recorded yet.
+            {isRTL ? 'لا توجد حجوزات مسجلة حتى الآن.' : 'No bookings recorded yet.'}
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-start text-xs">
               <thead className="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider text-[10px] border-b border-slate-100">
                 <tr>
-                  <th className="py-3 px-6">ID & Type</th>
-                  <th className="py-3 px-6">Guest</th>
-                  <th className="py-3 px-6">Item Booked</th>
-                  <th className="py-3 px-6">Date</th>
-                  <th className="py-3 px-6">Amount</th>
-                  <th className="py-3 px-6">Status</th>
-                  <th className="py-3 px-6 text-right">Quick Action</th>
+                  <th className="py-3 px-6 text-start">{isRTL ? 'الرقم والنوع' : 'ID & Type'}</th>
+                  <th className="py-3 px-6 text-start">{t('admin.client')}</th>
+                  <th className="py-3 px-6 text-start">{isRTL ? 'الخدمة / الفندق' : 'Item Booked'}</th>
+                  <th className="py-3 px-6 text-start">{t('common.date')}</th>
+                  <th className="py-3 px-6 text-start">{t('admin.price')}</th>
+                  <th className="py-3 px-6 text-start">{t('common.status')}</th>
+                  <th className="py-3 px-6 text-end">{isRTL ? 'إجراء سريع' : 'Quick Action'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
@@ -216,7 +215,7 @@ export default function AdminOverviewPage() {
                     </td>
                     <td className="py-4 px-6">
                       <div className="font-bold text-slate-900">{b.userName}</div>
-                      <div className="text-[10px] text-slate-400">{b.userEmail}</div>
+                      <div className="text-[10px] text-slate-400" dir="ltr">{b.userEmail}</div>
                     </td>
                     <td className="py-4 px-6 font-semibold text-slate-900">
                       {b.itemName}
@@ -234,17 +233,19 @@ export default function AdminOverviewPage() {
                           b.status === 'cancelled' ? 'bg-red-100 text-red-800' : 
                           'bg-amber-100 text-amber-800'}
                       `}>
-                        {b.status}
+                        {b.status === 'confirmed' ? (isRTL ? 'مؤكد' : 'confirmed') :
+                         b.status === 'cancelled' ? (isRTL ? 'ملغي' : 'cancelled') :
+                         (isRTL ? 'قيد الانتظار' : 'pending')}
                       </span>
                     </td>
-                    <td className="py-4 px-6 text-right">
+                    <td className="py-4 px-6 text-end">
                       <div className="flex items-center justify-end gap-1.5">
                         {b.status !== 'confirmed' && (
                           <button
                             disabled={updatingId === b.id}
                             onClick={() => handleUpdateStatus(b.id, 'confirmed')}
                             className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 transition"
-                            title="Confirm Booking"
+                            title={t('admin.confirm_action')}
                           >
                             <CheckCircle2 className="w-4 h-4" />
                           </button>
@@ -254,7 +255,7 @@ export default function AdminOverviewPage() {
                             disabled={updatingId === b.id}
                             onClick={() => handleUpdateStatus(b.id, 'cancelled')}
                             className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 transition"
-                            title="Cancel Booking"
+                            title={t('admin.cancel_action')}
                           >
                             <XCircle className="w-4 h-4" />
                           </button>

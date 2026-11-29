@@ -4,10 +4,12 @@ import React, { useState } from 'react';
 import { Review } from '@/types';
 import ReviewModal from './ReviewModal';
 import { Star, MessageSquarePlus, Send, CheckCircle2, Phone, Mail, MapPin } from 'lucide-react';
+import { useLanguage } from '@/context/LanguageContext';
 
 export default function HomeReviewsAndContact({ initialReviews }: { initialReviews: Review[] }) {
   const [reviews, setReviews] = useState<Review[]>(initialReviews);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const { t, isRTL } = useLanguage();
 
   // Contact form state
   const [contactName, setContactName] = useState('');
@@ -71,13 +73,13 @@ export default function HomeReviewsAndContact({ initialReviews }: { initialRevie
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
           <div>
             <span className="text-xs uppercase font-extrabold tracking-widest text-amber-500 block mb-1">
-              Guest Feedback
+              {t('reviews.tag')}
             </span>
             <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-              What Our Travelers Say
+              {t('reviews.title')}
             </h2>
             <p className="text-slate-500 text-sm mt-1">
-              Real verified reviews from guests who explored Egypt with NileNites.
+              {t('reviews.subtitle')}
             </p>
           </div>
           <button
@@ -85,7 +87,7 @@ export default function HomeReviewsAndContact({ initialReviews }: { initialRevie
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition shadow-md shadow-amber-500/20"
           >
             <MessageSquarePlus className="w-4 h-4" />
-            <span>Leave a Review</span>
+            <span>{t('reviews.leave_review')}</span>
           </button>
         </div>
 
@@ -118,7 +120,7 @@ export default function HomeReviewsAndContact({ initialReviews }: { initialRevie
               <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
                 <div>
                   <h4 className="text-xs font-bold text-slate-900">{rev.userName}</h4>
-                  <span className="text-[10px] text-slate-400">{rev.userRole || 'Verified Traveler'}</span>
+                  <span className="text-[10px] text-slate-400">{rev.userRole || t('reviews.verified')}</span>
                 </div>
                 <span className="text-[10px] text-slate-400">{rev.createdAt}</span>
               </div>
@@ -134,13 +136,13 @@ export default function HomeReviewsAndContact({ initialReviews }: { initialRevie
           <div data-aos="fade-right" data-aos-delay="100" className="lg:col-span-5 space-y-6">
             <div>
               <span className="text-xs uppercase font-extrabold tracking-widest text-amber-400 block mb-1">
-                24/7 Dedicated Support
+                {t('contact.tag')}
               </span>
               <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
-                Get in Touch with Our Concierge
+                {t('contact.title')}
               </h2>
               <p className="text-slate-400 text-sm mt-3 leading-relaxed">
-                Need customized tour planning, private Nile yacht charter, or group bookings across Cairo and Alexandria? Our Egyptian hospitality team is at your service.
+                {t('contact.subtitle')}
               </p>
             </div>
 
@@ -150,8 +152,8 @@ export default function HomeReviewsAndContact({ initialReviews }: { initialRevie
                   <MapPin className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-white text-xs uppercase">Headquarters</h4>
-                  <p className="text-xs text-slate-400 mt-0.5">26 July Street, Zamalek Island, Cairo, Egypt</p>
+                  <h4 className="font-bold text-white text-xs uppercase">{t('contact.address')}</h4>
+                  <p className="text-xs text-slate-400 mt-0.5">26 شارع 26 يوليو، جزيرة الزمالك، القاهرة، مصر</p>
                 </div>
               </div>
 
@@ -160,8 +162,8 @@ export default function HomeReviewsAndContact({ initialReviews }: { initialRevie
                   <Phone className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-white text-xs uppercase">Direct Hotline &amp; WhatsApp</h4>
-                  <p className="text-xs text-slate-400 mt-0.5">+20 (2) 2738 9000 / +20 100 000 1234</p>
+                  <h4 className="font-bold text-white text-xs uppercase">{t('contact.direct_phone')}</h4>
+                  <p className="text-xs text-slate-400 mt-0.5" dir="ltr">+20 (2) 2738 9000 / +20 100 000 1234</p>
                 </div>
               </div>
 
@@ -170,7 +172,7 @@ export default function HomeReviewsAndContact({ initialReviews }: { initialRevie
                   <Mail className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-white text-xs uppercase">Direct Email</h4>
+                  <h4 className="font-bold text-white text-xs uppercase">{t('contact.email_direct')}</h4>
                   <p className="text-xs text-slate-400 mt-0.5">concierge@nilenites.com</p>
                 </div>
               </div>
@@ -182,20 +184,20 @@ export default function HomeReviewsAndContact({ initialReviews }: { initialRevie
             {contactSuccess ? (
               <div className="py-12 text-center space-y-3">
                 <CheckCircle2 className="w-14 h-14 text-emerald-400 mx-auto" />
-                <h3 className="text-xl font-bold text-white">Message Sent Successfully!</h3>
+                <h3 className="text-xl font-bold text-white">{t('contact.success')}</h3>
                 <p className="text-xs text-slate-400 max-w-sm mx-auto">
-                  Our VIP Concierge team will review your inquiry and get back to you within 2 hours.
+                  {t('contact.subtitle')}
                 </p>
                 <button
                   onClick={() => setContactSuccess(false)}
                   className="mt-4 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white transition"
                 >
-                  Send Another Message
+                  {isRTL ? 'إرسال رسالة أخرى' : 'Send Another Message'}
                 </button>
               </div>
             ) : (
               <form onSubmit={handleContactSubmit} className="space-y-4">
-                <h3 className="text-lg font-bold text-white">Send Us a Direct Message</h3>
+                <h3 className="text-lg font-bold text-white">{t('contact.title')}</h3>
 
                 {contactError && (
                   <div className="p-3 rounded-xl bg-red-950/50 border border-red-800 text-red-300 text-xs">
@@ -205,49 +207,49 @@ export default function HomeReviewsAndContact({ initialReviews }: { initialRevie
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-400 mb-1">Your Name</label>
+                    <label className="block text-xs font-semibold text-slate-400 mb-1">{t('contact.name_label')}</label>
                     <input
                       type="text"
                       required
                       value={contactName}
                       onChange={(e) => setContactName(e.target.value)}
-                      placeholder="Ahmed Gamal"
+                      placeholder={t('contact.name_ph')}
                       className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-white placeholder-slate-600 text-xs focus:outline-none focus:border-amber-500"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-400 mb-1">Your Email</label>
+                    <label className="block text-xs font-semibold text-slate-400 mb-1">{t('contact.email_label')}</label>
                     <input
                       type="email"
                       required
                       value={contactEmail}
                       onChange={(e) => setContactEmail(e.target.value)}
-                      placeholder="ahmed@example.com"
+                      placeholder={t('contact.email_ph')}
                       className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-white placeholder-slate-600 text-xs focus:outline-none focus:border-amber-500"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1">Subject</label>
+                  <label className="block text-xs font-semibold text-slate-400 mb-1">{t('contact.subject_label')}</label>
                   <input
                     type="text"
                     required
                     value={contactSubject}
                     onChange={(e) => setContactSubject(e.target.value)}
-                    placeholder="Pyramid Tour Booking / Hotel Suite inquiry"
+                    placeholder={t('contact.subject_ph')}
                     className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-white placeholder-slate-600 text-xs focus:outline-none focus:border-amber-500"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1">Message</label>
+                  <label className="block text-xs font-semibold text-slate-400 mb-1">{t('contact.message_label')}</label>
                   <textarea
                     rows={4}
                     required
                     value={contactMessage}
                     onChange={(e) => setContactMessage(e.target.value)}
-                    placeholder="Tell us about your dates, preferences, number of travelers, or special requests..."
+                    placeholder={t('contact.message_ph')}
                     className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-white placeholder-slate-600 text-xs focus:outline-none focus:border-amber-500"
                   />
                 </div>
@@ -257,8 +259,8 @@ export default function HomeReviewsAndContact({ initialReviews }: { initialRevie
                   disabled={sendingContact}
                   className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2 disabled:opacity-50"
                 >
-                  <Send className="w-4 h-4" />
-                  <span>{sendingContact ? 'Transmitting...' : 'Send Message to Concierge'}</span>
+                  <Send className="w-4 h-4 rtl-flip" />
+                  <span>{sendingContact ? t('contact.sending') : t('contact.send_btn')}</span>
                 </button>
               </form>
             )}

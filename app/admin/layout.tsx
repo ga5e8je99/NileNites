@@ -5,6 +5,7 @@ import Link from 'next/link';
 import AdminSidebar from '@/components/admin/AdminSidebar';
 import AdminHeader from '@/components/admin/AdminHeader';
 import { useAuth } from '@/context/AuthContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { ShieldAlert, ArrowRight } from 'lucide-react';
 
 export default function AdminLayout({
@@ -14,6 +15,7 @@ export default function AdminLayout({
 }) {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const { user, isLoading } = useAuth();
+  const { t, isRTL } = useLanguage();
 
   // If loading, show a clean luxury spinner
   if (isLoading) {
@@ -24,7 +26,7 @@ export default function AdminLayout({
             NN
           </div>
           <p className="text-xs font-bold text-amber-400 tracking-wider uppercase">
-            Loading NileNites Admin Console...
+            {isRTL ? 'جاري تحميل لوحة تحكم إدارة نايل نايتس...' : 'Loading NileNites Admin Console...'}
           </p>
         </div>
       </div>
@@ -41,9 +43,11 @@ export default function AdminLayout({
           </div>
 
           <div className="space-y-2">
-            <h2 className="text-2xl font-black text-white tracking-tight">Admin Access Required</h2>
+            <h2 className="text-2xl font-black text-white tracking-tight">
+              {isRTL ? 'يتطلب صلاحيات مدير النظام' : 'Admin Access Required'}
+            </h2>
             <p className="text-xs text-slate-400">
-              This area is restricted to authorized NileNites management and operations staff.
+              {isRTL ? 'هذه المنطقة مخصصة فقط لإدارة نايل نايتس وفريق العمليات المعتمد.' : 'This area is restricted to authorized NileNites management and operations staff.'}
             </p>
           </div>
 
@@ -52,15 +56,15 @@ export default function AdminLayout({
               href="/login"
               className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2"
             >
-              <span>Sign In with Admin Account</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>{isRTL ? 'تسجيل الدخول بحساب الإدارة التجريبي' : 'Sign In with Admin Account'}</span>
+              <ArrowRight className="w-4 h-4 rtl-flip" />
             </Link>
 
             <Link
               href="/"
               className="block text-xs font-bold text-slate-400 hover:text-white transition"
             >
-              Return to NileNites Main Site
+              {isRTL ? 'العودة إلى موقع نايل نايتس العام' : 'Return to NileNites Main Site'}
             </Link>
           </div>
         </div>
@@ -77,7 +81,7 @@ export default function AdminLayout({
       />
 
       {/* Main Content Area */}
-      <div className="lg:pl-72 flex flex-col min-h-screen">
+      <div className="lg:ps-72 flex flex-col min-h-screen">
         <AdminHeader
           onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
         />

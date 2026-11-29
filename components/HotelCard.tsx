@@ -5,8 +5,11 @@ import Link from 'next/link';
 import { Hotel } from '@/types';
 import { MapPin, Star, ArrowRight, Wifi } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
+import { useLanguage } from '@/context/LanguageContext';
 
 export default function HotelCard({ hotel, delay = 0 }: { hotel: Hotel; delay?: number }) {
+  const { t } = useLanguage();
+
   return (
     <div 
       data-aos="fade-up"
@@ -24,14 +27,14 @@ export default function HotelCard({ hotel, delay = 0 }: { hotel: Hotel; delay?: 
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
         
         {/* Rating Badge */}
-        <div className="absolute top-4 right-4 bg-slate-900/85 backdrop-blur-md px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-md border border-slate-700/50">
+        <div className="absolute top-4 right-4 rtl:right-auto rtl:left-4 bg-slate-900/85 backdrop-blur-md px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-md border border-slate-700/50">
           <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
           <span className="text-white text-xs font-bold">{hotel.ratingValue}</span>
           <span className="text-slate-400 text-[10px]">({hotel.reviewCount})</span>
         </div>
 
         {/* Location Tag */}
-        <div className="absolute bottom-4 left-4 flex items-center gap-1.5 text-white text-xs font-medium bg-black/40 backdrop-blur-sm px-3 py-1 rounded-full">
+        <div className="absolute bottom-4 left-4 rtl:left-auto rtl:right-4 flex items-center gap-1.5 text-white text-xs font-medium bg-black/40 backdrop-blur-sm px-3 py-1 rounded-full">
           <MapPin className="w-3.5 h-3.5 text-amber-400" />
           <span>{hotel.location}</span>
         </div>
@@ -59,7 +62,7 @@ export default function HotelCard({ hotel, delay = 0 }: { hotel: Hotel; delay?: 
             ))}
             {hotel.amenities.length > 3 && (
               <span className="px-2 py-1 text-[11px] font-semibold text-slate-400">
-                +{hotel.amenities.length - 3} more
+                +{hotel.amenities.length - 3}
               </span>
             )}
           </div>
@@ -68,10 +71,10 @@ export default function HotelCard({ hotel, delay = 0 }: { hotel: Hotel; delay?: 
         {/* Price & Action */}
         <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
           <div>
-            <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Starts from</span>
+            <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">{t('common.starting_from')}</span>
             <div className="flex items-baseline gap-1">
               <span className="text-2xl font-black text-slate-900">{formatCurrency(hotel.priceFrom)}</span>
-              <span className="text-xs text-slate-500 font-medium">/ night</span>
+              <span className="text-xs text-slate-500 font-medium">{t('common.per_night')}</span>
             </div>
           </div>
 
@@ -79,8 +82,8 @@ export default function HotelCard({ hotel, delay = 0 }: { hotel: Hotel; delay?: 
             href={`/hotels/${hotel.id}`}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-amber-600 text-white text-xs font-bold transition shadow-md shadow-slate-900/10 group-hover:shadow-amber-500/20"
           >
-            <span>View Rooms</span>
-            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+            <span>{t('common.view_details')}</span>
+            <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
           </Link>
         </div>
       </div>

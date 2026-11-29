@@ -3,9 +3,11 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Hotel, Car, Compass, Search } from 'lucide-react';
+import { useLanguage } from '@/context/LanguageContext';
 
 export default function HeroSearch() {
   const router = useRouter();
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<'hotels' | 'cars' | 'tours'>('hotels');
   const [query, setQuery] = useState('');
 
@@ -48,7 +50,7 @@ export default function HeroSearch() {
             }`}
           >
             <Hotel className="w-4 h-4" />
-            <span>Hotels &amp; Suites</span>
+            <span>{t('search.tab_hotels')}</span>
           </button>
 
           <button
@@ -64,7 +66,7 @@ export default function HeroSearch() {
             }`}
           >
             <Car className="w-4 h-4" />
-            <span>Car Rentals</span>
+            <span>{t('search.tab_cars')}</span>
           </button>
 
           <button
@@ -80,24 +82,24 @@ export default function HeroSearch() {
             }`}
           >
             <Compass className="w-4 h-4" />
-            <span>Tours &amp; Nile Cruises</span>
+            <span>{t('search.tab_tours')}</span>
           </button>
         </div>
 
         {/* Clean Unified Search Bar */}
         <form onSubmit={handleSearch} className="flex flex-col sm:flex-row items-center gap-3">
           <div className="relative flex-1 w-full flex items-center bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 sm:py-3.5 focus-within:border-amber-500 focus-within:bg-white transition-all">
-            <Search className="w-5 h-5 text-slate-400 mr-3 flex-shrink-0" />
+            <Search className="w-5 h-5 text-slate-400 ms-1 me-3 flex-shrink-0" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={
                 activeTab === 'hotels'
-                  ? 'Search hotels, cities, destinations...'
+                  ? t('search.placeholder_hotels')
                   : activeTab === 'cars'
-                  ? 'Search luxury cars, sedans, SUVs...'
-                  : 'Search Nile cruises, pharaonic tours...'
+                  ? t('search.placeholder_cars')
+                  : t('search.placeholder_tours')
               }
               className="w-full bg-transparent text-sm sm:text-base font-semibold text-slate-900 placeholder-slate-400 focus:outline-none"
             />
@@ -109,7 +111,7 @@ export default function HeroSearch() {
           >
             <Search className="w-4 h-4" />
             <span>
-              {activeTab === 'hotels' ? 'Search Hotels' : activeTab === 'cars' ? 'Find Cars' : 'Find Tours'}
+              {activeTab === 'hotels' ? t('search.btn_hotels') : activeTab === 'cars' ? t('search.btn_cars') : t('search.btn_tours')}
             </span>
           </button>
         </form>

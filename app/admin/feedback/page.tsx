@@ -4,17 +4,15 @@ import React, { useState, useEffect } from 'react';
 import { Review, ContactMessage } from '@/types';
 import { formatDate } from '@/lib/utils';
 import { 
-  MessageSquare, 
   Mail, 
   Star, 
   Search, 
-  RefreshCw, 
-  User, 
-  Clock,
-  CheckCircle2
+  RefreshCw
 } from 'lucide-react';
+import { useLanguage } from '@/context/LanguageContext';
 
 export default function AdminFeedbackPage() {
+  const { t, isRTL } = useLanguage();
   const [activeTab, setActiveTab] = useState<'reviews' | 'messages'>('reviews');
   const [reviews, setReviews] = useState<Review[]>([]);
   const [messages, setMessages] = useState<ContactMessage[]>([]);
@@ -72,10 +70,12 @@ export default function AdminFeedbackPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-black text-slate-900 tracking-tight">
-            Guest Feedback & Inquiries
+            {t('admin.feedback')}
           </h2>
           <p className="text-xs text-slate-500">
-            {reviews.length} public guest reviews and {messages.length} direct contact messages
+            {isRTL 
+              ? `${reviews.length} تقييم منشور و ${messages.length} رسالة استفسار كونسيرج مباشرة`
+              : `${reviews.length} public guest reviews and ${messages.length} direct contact messages`}
           </p>
         </div>
 
@@ -85,7 +85,7 @@ export default function AdminFeedbackPage() {
           className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 transition shadow-sm self-start sm:self-auto"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-amber-500' : ''}`} />
-          <span>Refresh</span>
+          <span>{isRTL ? 'تحديث البيانات' : 'Refresh'}</span>
         </button>
       </div>
 
@@ -102,7 +102,7 @@ export default function AdminFeedbackPage() {
             `}
           >
             <Star className="w-3.5 h-3.5 text-amber-400" />
-            <span>Guest Reviews ({reviews.length})</span>
+            <span>{isRTL ? `تقييمات النزلاء (${reviews.length})` : `Guest Reviews (${reviews.length})`}</span>
           </button>
 
           <button
@@ -115,18 +115,18 @@ export default function AdminFeedbackPage() {
             `}
           >
             <Mail className="w-3.5 h-3.5 text-blue-400" />
-            <span>Contact Inquiries ({messages.length})</span>
+            <span>{isRTL ? `استفسارات الكونسيرج (${messages.length})` : `Contact Inquiries (${messages.length})`}</span>
           </button>
         </div>
 
         <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
+          <Search className="w-4 h-4 absolute start-3.5 top-3 text-slate-400" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search feedback by name, keyword, or email..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:border-amber-500"
+            placeholder={isRTL ? 'ابحث بالاسم أو البريد أو الكلمات المفتاحية...' : 'Search feedback by name, keyword, or email...'}
+            className="w-full ps-10 pe-4 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:border-amber-500"
           />
         </div>
       </div>
@@ -134,13 +134,13 @@ export default function AdminFeedbackPage() {
       {/* Content Section */}
       {loading ? (
         <div className="p-16 text-center text-xs font-bold text-slate-400">
-          Loading feedback...
+          {t('common.loading')}
         </div>
       ) : activeTab === 'reviews' ? (
         filteredReviews.length === 0 ? (
           <div className="p-16 text-center bg-white rounded-3xl border border-slate-200/80 space-y-2">
             <Star className="w-8 h-8 text-slate-300 mx-auto" />
-            <p className="text-sm font-bold text-slate-700">No reviews found.</p>
+            <p className="text-sm font-bold text-slate-700">{isRTL ? 'لا توجد تقييمات مطابقة.' : 'No reviews found.'}</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -173,7 +173,7 @@ export default function AdminFeedbackPage() {
                   </div>
                   <div>
                     <p className="text-xs font-bold text-slate-900">{rev.userName}</p>
-                    <p className="text-[10px] text-slate-400 font-medium">{rev.userRole || 'Verified Traveler'}</p>
+                    <p className="text-[10px] text-slate-400 font-medium">{rev.userRole || t('reviews.verified')}</p>
                   </div>
                 </div>
               </div>
@@ -184,7 +184,7 @@ export default function AdminFeedbackPage() {
         filteredMessages.length === 0 ? (
           <div className="p-16 text-center bg-white rounded-3xl border border-slate-200/80 space-y-2">
             <Mail className="w-8 h-8 text-slate-300 mx-auto" />
-            <p className="text-sm font-bold text-slate-700">No messages found.</p>
+            <p className="text-sm font-bold text-slate-700">{isRTL ? 'لا توجد رسائل واردة مطابقة.' : 'No messages found.'}</p>
           </div>
         ) : (
           <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden divide-y divide-slate-100">
@@ -193,7 +193,7 @@ export default function AdminFeedbackPage() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="font-extrabold text-sm text-slate-900">{msg.name}</span>
-                    <span className="text-xs text-slate-400">({msg.email})</span>
+                    <span className="text-xs text-slate-400" dir="ltr">({msg.email})</span>
                   </div>
                   <span className="text-[10px] text-slate-400 font-mono">
                     {formatDate(msg.createdAt)}
@@ -201,7 +201,7 @@ export default function AdminFeedbackPage() {
                 </div>
 
                 <div className="font-bold text-xs text-amber-600">
-                  Subject: {msg.subject}
+                  {isRTL ? 'الموضوع:' : 'Subject:'} {msg.subject}
                 </div>
 
                 <p className="text-xs text-slate-600 leading-relaxed pt-1">

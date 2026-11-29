@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -10,8 +12,23 @@
 
   body {
     @apply bg-slate-50 text-slate-900 antialiased selection:bg-amber-500 selection:text-white;
+    font-family: 'Cairo', system-ui, -apple-system, sans-serif;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
+}
+
+/* RTL Specific Styles */
+[dir="rtl"] {
+  text-align: right;
+  letter-spacing: normal !important;
+}
+
+[dir="ltr"] {
+  text-align: left;
+}
+
+[dir="rtl"] .rtl-flip {
+  transform: scaleX(-1);
 }
 
 .luxury-gradient {

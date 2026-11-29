@@ -8,12 +8,7 @@ import {
   Users, 
   Check, 
   ShieldCheck, 
-  ArrowLeft, 
-  Calendar, 
-  Wifi,
-  Coffee,
-  Waves,
-  Car as CarIcon
+  ArrowLeft
 } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
 
@@ -37,11 +32,11 @@ export default async function HotelDetailPage({ params }: { params: { id: string
           href="/hotels"
           className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-slate-900 transition"
         >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to All Accommodations</span>
+          <ArrowLeft className="w-4 h-4 rtl-flip" />
+          <span>العودة إلى جميع الفنادق / Back to All Hotels</span>
         </Link>
         <span className="text-xs text-slate-400 font-medium">
-          Hotels &gt; {hotel.city} &gt; {hotel.name}
+          {hotel.city} &gt; {hotel.name}
         </span>
       </div>
 
@@ -50,28 +45,28 @@ export default async function HotelDetailPage({ params }: { params: { id: string
         <div>
           <div className="flex items-center gap-2 mb-2">
             <span className="px-3 py-1 rounded-full bg-amber-500/10 text-amber-700 font-bold text-xs border border-amber-500/20">
-              5-Star Egyptian Luxury
+              فخامة مصرية 5 نجوم • 5-Star Egyptian Luxury
             </span>
             <div className="flex items-center gap-1 text-amber-500">
               <Star className="w-4 h-4 fill-amber-400" />
               <span className="text-xs font-bold text-slate-800">{hotel.ratingValue}</span>
-              <span className="text-xs text-slate-400 font-normal">({hotel.reviewCount} verified reviews)</span>
+              <span className="text-xs text-slate-400 font-normal">({hotel.reviewCount} تقييم موثق)</span>
             </div>
           </div>
           <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight">
             {hotel.name}
           </h1>
           <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-2">
-            <MapPin className="w-4 h-4 text-amber-500 flex-shrink-0" />
+            <MapPin className="w-4 h-4 text-amber-500 shrink-0" />
             <span>{hotel.address}</span>
           </div>
         </div>
 
-        <div className="text-right">
-          <span className="text-xs uppercase font-bold text-slate-400 tracking-wider block">Prices start from</span>
-          <div className="flex items-baseline gap-1 justify-end">
+        <div className="text-start md:text-end">
+          <span className="text-xs uppercase font-bold text-slate-400 tracking-wider block">الأسعار تبدأ من / Starting from</span>
+          <div className="flex items-baseline gap-1 justify-start md:justify-end">
             <span className="text-3xl sm:text-4xl font-black text-slate-900">{formatCurrency(hotel.priceFrom)}</span>
-            <span className="text-xs text-slate-500 font-semibold">/ night</span>
+            <span className="text-xs text-slate-500 font-semibold">/ ليلة (night)</span>
           </div>
         </div>
       </div>
@@ -84,8 +79,8 @@ export default async function HotelDetailPage({ params }: { params: { id: string
             alt={hotel.name}
             className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
           />
-          <div className="absolute bottom-4 left-4 bg-slate-900/80 backdrop-blur-md px-3.5 py-1.5 rounded-full text-white text-xs font-semibold">
-            Panoramic Property View
+          <div className="absolute bottom-4 start-4 bg-slate-900/80 backdrop-blur-md px-3.5 py-1.5 rounded-full text-white text-xs font-semibold">
+            إطلالة بانورامية شاملة • Panoramic View
           </div>
         </div>
         <div className="hidden md:flex flex-col gap-4 h-full">
@@ -114,21 +109,21 @@ export default async function HotelDetailPage({ params }: { params: { id: string
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
         <div className="lg:col-span-2 space-y-8">
           <div>
-            <h2 className="text-2xl font-black text-slate-900 mb-3">About This Property</h2>
+            <h2 className="text-2xl font-black text-slate-900 mb-3">عن هذا الفندق • About Property</h2>
             <p className="text-slate-600 text-sm leading-relaxed whitespace-pre-line">
               {hotel.description}
             </p>
           </div>
 
           <div>
-            <h2 className="text-xl font-black text-slate-900 mb-4">Popular Amenities</h2>
+            <h2 className="text-xl font-black text-slate-900 mb-4">أبرز المرافق والمزايا • Amenities</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {hotel.amenities.map((amenity, i) => (
                 <div
                   key={i}
                   className="flex items-center gap-2.5 p-3 rounded-2xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-sm"
                 >
-                  <Check className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+                  <Check className="w-4 h-4 text-emerald-500 shrink-0" />
                   <span>{amenity}</span>
                 </div>
               ))}
@@ -139,11 +134,11 @@ export default async function HotelDetailPage({ params }: { params: { id: string
           <div className="pt-6 border-t border-slate-200">
             <div className="mb-6">
               <span className="text-xs uppercase font-extrabold tracking-widest text-amber-500 block mb-1">
-                Accommodations
+                الغرف والأجنحة الفندقية المتاحة
               </span>
-              <h2 className="text-2xl font-black text-slate-900">Select Your Room or Suite</h2>
+              <h2 className="text-2xl font-black text-slate-900">اختر الجناح أو الغرفة المطلوبة</h2>
               <p className="text-xs text-slate-500 mt-1">
-                Prices include all local tourist taxes and complimentary Wi-Fi.
+                الأسعار تشمل كافة الضرائب وخدمة الواي فاي فائق السرعة وتأكيد الحجز الفوري.
               </p>
             </div>
 
@@ -153,7 +148,7 @@ export default async function HotelDetailPage({ params }: { params: { id: string
                   key={room.id}
                   className="rounded-3xl bg-white border border-slate-200 p-6 shadow-sm hover:shadow-md transition flex flex-col md:flex-row gap-6 items-center"
                 >
-                  <div className="w-full md:w-56 h-44 rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0">
+                  <div className="w-full md:w-56 h-44 rounded-2xl overflow-hidden bg-slate-100 shrink-0">
                     <img
                       src={room.image}
                       alt={room.name}
@@ -166,12 +161,12 @@ export default async function HotelDetailPage({ params }: { params: { id: string
                       <h3 className="text-lg font-bold text-slate-900">{room.name}</h3>
                       <div className="flex items-center gap-1.5 text-xs text-slate-500">
                         <Users className="w-4 h-4 text-slate-400" />
-                        <span>Up to {room.maxPeople} Guests</span>
+                        <span>حتى {room.maxPeople} ضيوف (Up to {room.maxPeople} Guests)</span>
                       </div>
                     </div>
 
                     <p className="text-xs text-slate-500">
-                      <strong>Bed Type:</strong> {room.bedSize}
+                      <strong>فئة السرير:</strong> {room.bedSize}
                     </p>
 
                     <div className="flex flex-wrap gap-1.5">
@@ -188,14 +183,14 @@ export default async function HotelDetailPage({ params }: { params: { id: string
                     <div className="pt-3 flex items-center justify-between border-t border-slate-100">
                       <div>
                         <span className="text-2xl font-black text-slate-900">{formatCurrency(room.price)}</span>
-                        <span className="text-xs text-slate-500 font-medium"> / night</span>
+                        <span className="text-xs text-slate-500 font-medium"> / ليلة (night)</span>
                       </div>
 
                       <Link
                         href={`/book?type=hotel&id=${hotel.id}&roomId=${room.id}`}
                         className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-md transition"
                       >
-                        Book Room
+                        احجز الغرفة الآن
                       </Link>
                     </div>
                   </div>
@@ -208,31 +203,31 @@ export default async function HotelDetailPage({ params }: { params: { id: string
         {/* Sidebar Info Card */}
         <div className="lg:col-span-1">
           <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm sticky top-28 space-y-6">
-            <h3 className="text-lg font-bold text-slate-900">Booking Summary</h3>
+            <h3 className="text-lg font-bold text-slate-900">ملخص وضمانات الحجز</h3>
 
             <div className="p-4 rounded-2xl bg-slate-50 space-y-2 text-xs">
               <div className="flex justify-between text-slate-600">
-                <span>Check-in time:</span>
-                <span className="font-bold text-slate-800">2:00 PM</span>
+                <span>موعد تسجيل الوصول:</span>
+                <span className="font-bold text-slate-800">2:00 ظهراً (PM)</span>
               </div>
               <div className="flex justify-between text-slate-600">
-                <span>Check-out time:</span>
-                <span className="font-bold text-slate-800">12:00 PM</span>
+                <span>موعد تسجيل المغادرة:</span>
+                <span className="font-bold text-slate-800">12:00 ظهراً (PM)</span>
               </div>
               <div className="flex justify-between text-slate-600">
-                <span>Cancellation:</span>
-                <span className="font-bold text-emerald-600">Free up to 24h prior</span>
+                <span>سياسة الإلغاء:</span>
+                <span className="font-bold text-emerald-600">مجاني حتى 24 ساعة قبل الموعد</span>
               </div>
             </div>
 
             <div className="space-y-3 pt-2">
               <div className="flex items-center gap-3 text-xs text-slate-600">
-                <ShieldCheck className="w-5 h-5 text-emerald-500 flex-shrink-0" />
-                <span>Instant confirmation with QR booking voucher</span>
+                <ShieldCheck className="w-5 h-5 text-emerald-500 shrink-0" />
+                <span>تأكيد فوري برمز QR وقسيمة حجز رسمية</span>
               </div>
               <div className="flex items-center gap-3 text-xs text-slate-600">
-                <Check className="w-5 h-5 text-emerald-500 flex-shrink-0" />
-                <span>Special Nile hospitality welcome drink upon arrival</span>
+                <Check className="w-5 h-5 text-emerald-500 shrink-0" />
+                <span>مشروب ترحيبي فاخر وخدمة كونسيرج 24/7</span>
               </div>
             </div>
 
@@ -240,7 +235,7 @@ export default async function HotelDetailPage({ params }: { params: { id: string
               href={`/book?type=hotel&id=${hotel.id}`}
               className="w-full block text-center py-3.5 rounded-xl bg-slate-900 hover:bg-amber-500 hover:text-slate-950 text-white font-bold text-xs uppercase tracking-wider transition shadow-lg"
             >
-              Reserve Starting at {formatCurrency(hotel.priceFrom)}
+              احجز الآن تبدأ من {formatCurrency(hotel.priceFrom)}
             </Link>
           </div>
         </div>
