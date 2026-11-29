@@ -29,11 +29,6 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
 
-  // Do not render the public site navbar inside the admin dashboard
-  if (pathname?.startsWith('/admin')) {
-    return null;
-  }
-
   const navLinks = [
     { name: t('nav.home'), href: '/', icon: Hotel },
     { name: t('nav.hotels'), href: '/hotels', icon: Hotel },
@@ -133,17 +128,6 @@ export default function Navbar() {
                       {t('nav.my_bookings')}
                     </Link>
 
-                    {user.role === 'admin' && (
-                      <Link
-                        href="/admin"
-                        onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm hover:bg-slate-800 hover:text-amber-400 transition"
-                      >
-                        <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                        {t('nav.admin_panel')}
-                      </Link>
-                    )}
-
                     <div className="border-t border-slate-800 my-1"></div>
 
                     <button
@@ -232,16 +216,6 @@ export default function Navbar() {
                   <BookmarkCheck className="w-5 h-5 text-amber-400" />
                   {t('nav.my_bookings')}
                 </Link>
-                {user.role === 'admin' && (
-                  <Link
-                    href="/admin"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium text-slate-200 hover:bg-slate-800 hover:text-emerald-400"
-                  >
-                    <ShieldCheck className="w-5 h-5 text-emerald-400" />
-                    {t('nav.admin_panel')}
-                  </Link>
-                )}
                 <button
                   onClick={() => {
                     setMobileMenuOpen(false);

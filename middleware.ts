@@ -8,11 +8,10 @@ const secretKey = new TextEncoder().encode(JWT_SECRET);
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  const isAdminPath = pathname.startsWith('/admin');
   const isAdminApi = pathname.startsWith('/api/admin');
 
-  // 1. Strict Admin Route Protection (Pages & APIs)
-  if (isAdminPath || isAdminApi) {
+  // 1. Strict Admin API Protection
+  if (isAdminApi) {
     let token = req.cookies.get('token')?.value;
     if (!token) {
       const authHeader = req.headers.get('authorization');
@@ -22,43 +21,25 @@ export async function middleware(req: NextRequest) {
     }
 
     if (!token) {
-      if (isAdminApi) {
-        return NextResponse.json(
-          { error: 'Unauthorized: Authentication required to access administrative APIs' },
-          { status: 401 }
-        );
-      }
-      const loginUrl = new URL('/login', req.url);
-      loginUrl.searchParams.set('redirect', pathname);
-      return NextResponse.redirect(loginUrl);
+      return NextResponse.json(
+        { error: 'Unauthorized: Authentication required to access administrative APIs' },
+        { status: 401 }
+      );
     }
 
     try {
       const { payload } = await jwtVerify(token, secretKey);
       if (payload.role !== 'admin') {
-        if (isAdminApi) {
-          return NextResponse.json(
-            { error: 'Forbidden: Administrator privileges required' },
-            { status: 403 }
-          );
-        }
-        // Non-admin trying to access /admin -> redirect to home
-        const redirectUrl = new URL('/', req.url);
-        redirectUrl.searchParams.set('access_denied', 'admin_only');
-        return NextResponse.redirect(redirectUrl);
-      }
-    } catch {
-      if (isAdminApi) {
         return NextResponse.json(
-          { error: 'Unauthorized: Invalid or expired token' },
-          { status: 401 }
+          { error: 'Forbidden: Administrator privileges required' },
+          { status: 403 }
         );
       }
-      const loginUrl = new URL('/login', req.url);
-      loginUrl.searchParams.set('redirect', pathname);
-      const res = NextResponse.redirect(loginUrl);
-      res.cookies.delete('token');
-      return res;
+    } catch {
+      return NextResponse.json(
+        { error: 'Unauthorized: Invalid or expired token' },
+        { status: 401 }
+      );
     }
   }
 
@@ -94,7 +75,6 @@ export async function middleware(req: NextRequest) {
 
 export const config = {
   matcher: [
-    '/admin/:path*',
     '/api/admin/:path*',
     '/dashboard/:path*'
   ],

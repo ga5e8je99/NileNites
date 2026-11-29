@@ -31,11 +31,9 @@ function LoginForm() {
       setError(res.error || (isRTL ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة' : 'Invalid email or password'));
       setLoading(false);
     } else {
-      // Determine redirection target based on role or query redirect
+      // Redirect to target or dashboard
       if (redirectPath) {
         router.push(redirectPath);
-      } else if (res.user?.role === 'admin') {
-        router.push('/admin');
       } else {
         router.push('/dashboard');
       }
