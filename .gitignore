@@ -9,7 +9,9 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .data/
-.env*.local
+# secrets: never commit real env files
 .env
+.env.*
+!.env.example
 *.tsbuildinfo
 next-env.d.ts

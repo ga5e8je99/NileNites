@@ -2,13 +2,17 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { getUserFromRequest } from '@/lib/auth';
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export const dynamic = 'force-dynamic';
+
+// Booking details contain personal data. Only the owner or an admin can read.
+export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
   try {
+    const user = getUserFromRequest(req);
+    if (!user) return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
+
     const booking = await db.getBookingById(params.id);
-    if (!booking) {
+    if (!booking) return NextResponse.json({ error: 'Booking not found' }, { status: 404 });
+    if (user.role !== 'admin' && booking.userId !== user.id) {
       return NextResponse.json({ error: 'Booking not found' }, { status: 404 });
     }
     return NextResponse.json({ booking });
@@ -18,46 +22,27 @@ export async function GET(
   }
 }
 
-export async function PATCH(
-  req: NextRequest,
-  { params }: { params: { id: string } }
-) {
+// Customers can only cancel their own booking. Confirming is done by admins
+// in /api/admin/bookings/[id].
+export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
   try {
     const user = getUserFromRequest(req);
-    if (!user) {
-      return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
-    }
+    if (!user) return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
 
     const { status } = await req.json();
-
-    if (!['confirmed', 'pending', 'cancelled'].includes(status)) {
-      return NextResponse.json({ error: 'Invalid booking status.' }, { status: 400 });
+    if (status !== 'cancelled') {
+      return NextResponse.json({ error: 'Only cancellation is allowed here.' }, { status: 403 });
     }
 
     const booking = await db.getBookingById(params.id);
-    if (!booking) {
-      return NextResponse.json({ error: 'Booking not found' }, { status: 404 });
+    if (!booking) return NextResponse.json({ error: 'Booking not found' }, { status: 404 });
+    if (user.role !== 'admin' && booking.userId !== user.id) {
+      return NextResponse.json({ error: 'You are not authorized to cancel this booking' }, { status: 403 });
     }
 
-    // Role-based permissions check:
-    // Only administrators can confirm or set reservations to pending
-    if (status !== 'cancelled' && user.role !== 'admin') {
-      return NextResponse.json({ error: 'Only administrators can confirm reservations' }, { status: 403 });
-    }
-
-    // Regular users can only cancel their own booking
-    if (status === 'cancelled' && user.role !== 'admin') {
-      if (booking.userId && booking.userId !== user.id) {
-        return NextResponse.json({ error: 'You are not authorized to cancel this booking' }, { status: 403 });
-      }
-    }
-
-    const updated = await db.updateBookingStatus(params.id, status);
-    if (!updated) {
-      return NextResponse.json({ error: 'Booking not found' }, { status: 404 });
-    }
-
-    return NextResponse.json({ message: 'Booking status updated', booking: updated });
+    const updated = await db.updateBooking(params.id, { status: 'cancelled' });
+    if (!updated) return NextResponse.json({ error: 'Booking not found' }, { status: 404 });
+    return NextResponse.json({ message: 'Booking cancelled', booking: updated });
   } catch (error) {
     console.error('Error updating booking:', error);
     return NextResponse.json({ error: 'Failed to update booking' }, { status: 500 });

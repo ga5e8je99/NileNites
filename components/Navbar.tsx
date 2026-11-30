@@ -128,6 +128,17 @@ export default function Navbar() {
                       {t('nav.my_bookings')}
                     </Link>
 
+                    {user.role === 'admin' && (
+                      <Link
+                        href="/admin"
+                        onClick={() => setUserDropdownOpen(false)}
+                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm hover:bg-slate-800 hover:text-amber-400 transition"
+                      >
+                        <BookmarkCheck className="w-4 h-4 text-amber-400" />
+                        {t('nav.admin_panel')}
+                      </Link>
+                    )}
+
                     <div className="border-t border-slate-800 my-1"></div>
 
                     <button
@@ -216,6 +227,16 @@ export default function Navbar() {
                   <BookmarkCheck className="w-5 h-5 text-amber-400" />
                   {t('nav.my_bookings')}
                 </Link>
+                {user.role === 'admin' && (
+                  <Link
+                    href="/admin"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium text-slate-200 hover:bg-slate-800 hover:text-amber-400"
+                  >
+                    <BookmarkCheck className="w-5 h-5 text-amber-400" />
+                    {t('nav.admin_panel')}
+                  </Link>
+                )}
                 <button
                   onClick={() => {
                     setMobileMenuOpen(false);

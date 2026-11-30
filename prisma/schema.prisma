@@ -125,9 +125,11 @@ model Booking {
   itemLocation  String
   details       Json
   totalPrice    Float
-  status        String   @default("pending") // "confirmed" | "pending" | "cancelled"
-  paymentMethod String   @default("credit_card")
-  paymentStatus String   @default("paid")
+  status           String   @default("pending") // "pending" | "confirmed" | "cancelled"
+  paymentMethod    String   @default("instapay") // "instapay" | "vodafone_cash" | "cash_on_arrival"
+  paymentStatus    String   @default("pending") // "pending" | "paid" | "failed"
+  paymentReference String?
+  paymentProof     String?  @db.Text // optional small image as data URL
   createdAt     DateTime @default(now())
 
   @@map("bookings")

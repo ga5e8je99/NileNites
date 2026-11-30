@@ -12,6 +12,11 @@ import {
 } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
 
+// Always render from the database (no stale build-time data).
+export const dynamic = 'force-dynamic';
+
+
+
 export default async function HotelDetailPage({ params }: { params: { id: string } }) {
   const hotel = await db.getHotelById(params.id);
 

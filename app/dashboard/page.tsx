@@ -24,6 +24,7 @@ export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<'all' | 'hotel' | 'car' | 'tour'>('all');
   const [selectedBookingForVoucher, setSelectedBookingForVoucher] = useState<Booking | null>(null);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
     fetchBookings();
@@ -32,21 +33,22 @@ export default function DashboardPage() {
   const fetchBookings = async () => {
     try {
       setLoadingBookings(true);
+      setLoadError('');
       const url = user ? `/api/bookings?userId=${user.id}` : '/api/bookings';
       const res = await fetch(url);
-      if (res.ok) {
-        const data = await res.json();
-        setBookings(data.bookings);
-      }
+      if (!res.ok) throw new Error('load failed');
+      const data = await res.json();
+      setBookings(data.bookings);
     } catch (err) {
       console.error(err);
+      setLoadError(isRTL ? 'تعذر تحميل الحجوزات. حاول مرة أخرى.' : 'Could not load your bookings. Please try again.');
     } finally {
       setLoadingBookings(false);
     }
   };
 
   const handleCancelBooking = async (bookingId: string) => {
-    if (!confirm(isRTL ? 'هل أنت متأكد من رغبتك في إلغاء هذا الحجز؟ الإلغاء مجاني بالكامل.' : 'Are you sure you want to cancel this reservation? Free cancellation applies.')) {
+    if (!confirm(isRTL ? 'هل أنت متأكد من رغبتك في إلغاء هذا الحجز؟' : 'Are you sure you want to cancel this reservation?')) {
       return;
     }
     setCancellingId(bookingId);
@@ -192,7 +194,12 @@ export default function DashboardPage() {
         </div>
 
         {/* Bookings List */}
-        {loadingBookings ? (
+        {loadError ? (
+          <div role="alert" className="p-6 text-center rounded-3xl bg-red-50 border border-red-200 text-red-700 text-xs space-y-3">
+            <p>{loadError}</p>
+            <button onClick={fetchBookings} className="px-4 py-2 rounded-xl bg-red-600 text-white font-bold">{isRTL ? 'إعادة المحاولة' : 'Try again'}</button>
+          </div>
+        ) : loadingBookings ? (
           <div className="py-16 text-center">
             <div className="w-8 h-8 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
             <p className="text-xs text-slate-500">{t('common.loading')}</p>
@@ -235,10 +242,17 @@ export default function DashboardPage() {
                       <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${
                         b.status === 'confirmed'
                           ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          : b.status === 'pending'
+                          ? 'bg-amber-50 text-amber-800 border border-amber-200'
                           : 'bg-red-50 text-red-600 border border-red-200'
                       }`}>
-                        {b.status === 'confirmed' ? (isRTL ? 'مؤكد' : 'Confirmed') : (isRTL ? 'ملغي' : 'Cancelled')}
+                        {b.status === 'confirmed' ? (isRTL ? 'مؤكد' : 'Confirmed') : b.status === 'pending' ? (isRTL ? 'قيد المراجعة' : 'Pending') : (isRTL ? 'ملغي' : 'Cancelled')}
                       </span>
+                      {b.status !== 'cancelled' && (
+                        <span className="text-[10px] font-bold text-slate-500">
+                          {b.paymentStatus === 'paid' ? (isRTL ? 'تم الدفع' : 'Paid') : b.paymentStatus === 'failed' ? (isRTL ? 'الدفع مرفوض' : 'Payment rejected') : (isRTL ? 'الدفع لم يُؤكد بعد' : 'Payment not verified')}
+                        </span>
+                      )}
                     </div>
 
                     <h3 className="text-lg font-bold text-slate-900 line-clamp-1">{b.itemName}</h3>
@@ -273,7 +287,7 @@ export default function DashboardPage() {
                       <span>{t('dash.view_voucher')}</span>
                     </button>
 
-                    {b.status === 'confirmed' && (
+                    {b.status !== 'cancelled' && (
                       <button
                         onClick={() => handleCancelBooking(b.id)}
                         disabled={cancellingId === b.id}
@@ -300,7 +314,7 @@ export default function DashboardPage() {
                 <div className="w-8 h-8 rounded-lg bg-amber-500 flex items-center justify-center font-black text-slate-950 text-sm">
                   NN
                 </div>
-                <h3 className="text-lg font-black text-slate-900">{isRTL ? 'قسيمة الحجز المعتمدة' : 'Official Travel Voucher'}</h3>
+                <h3 className="text-lg font-black text-slate-900">{selectedBookingForVoucher.status === 'confirmed' ? (isRTL ? 'قسيمة الحجز' : 'Booking Voucher') : (isRTL ? 'طلب حجز (غير مؤكد)' : 'Booking Request (not confirmed)')}</h3>
               </div>
               <button
                 onClick={() => setSelectedBookingForVoucher(null)}

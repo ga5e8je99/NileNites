@@ -102,11 +102,18 @@ export interface Booking {
     specialRequests?: string;
   };
   totalPrice: number;
-  status: 'confirmed' | 'pending' | 'cancelled';
-  paymentMethod: 'credit_card' | 'debit_card' | 'cash_on_arrival';
-  paymentStatus: 'paid' | 'pending';
+  status: BookingStatus;
+  paymentMethod: PaymentMethod;
+  paymentStatus: PaymentStatus;
+  paymentReference?: string;
+  hasPaymentProof?: boolean;
+  paymentProof?: string;
   createdAt: string;
 }
+
+export type BookingStatus = 'pending' | 'confirmed' | 'cancelled';
+export type PaymentMethod = 'instapay' | 'vodafone_cash' | 'cash_on_arrival';
+export type PaymentStatus = 'pending' | 'paid' | 'failed';
 
 export interface Review {
   id: string;
@@ -126,4 +133,9 @@ export interface ContactMessage {
   subject: string;
   message: string;
   createdAt: string;
+}
+
+export interface AdminBookingUpdate {
+  status?: BookingStatus;
+  paymentStatus?: PaymentStatus;
 }

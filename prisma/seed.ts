@@ -6,7 +6,12 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('Seeding PostgreSQL database: nilenites_db ...');
 
-  // 1. Seed Users
+  // 1. Seed admin user (needs ADMIN_EMAIL and ADMIN_PASSWORD in the environment)
+  if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD) {
+    console.warn('! ADMIN_EMAIL / ADMIN_PASSWORD not set: no admin account was created.');
+  } else if (process.env.ADMIN_PASSWORD.length < 10) {
+    throw new Error('ADMIN_PASSWORD must be at least 10 characters.');
+  }
   for (const u of initialUsers) {
     await prisma.user.upsert({
       where: { email: u.email },
@@ -217,37 +222,6 @@ async function main() {
     });
   }
   console.log('✔ Reviews seeded.');
-
-  // 6. Sample Initial Booking
-  await prisma.booking.upsert({
-    where: { id: 'booking-seed-1' },
-    update: {},
-    create: {
-      id: 'booking-seed-1',
-      userId: 'user-1',
-      userName: 'Ahmed Gamal',
-      userEmail: 'user@example.com',
-      userPhone: '+20 100 123 4567',
-      type: 'hotel',
-      itemId: 'cairo-pyramids-view',
-      itemName: 'Hotel Pyramids View',
-      itemImage: 'https://dynamic-media-cdn.tripadvisor.com/media/photo-o/15/05/11/dc/tolip-golden-plaza-hotel.jpg?w=1200&h=-1&s=1',
-      itemLocation: 'Giza, Cairo',
-      details: {
-        roomName: 'Deluxe King Room - Pyramid View',
-        startDate: '2026-12-05',
-        endDate: '2026-12-08',
-        nights: 3,
-        guests: 2,
-      },
-      totalPrice: 360,
-      status: 'confirmed',
-      paymentMethod: 'credit_card',
-      paymentStatus: 'paid',
-      createdAt: new Date(),
-    },
-  });
-  console.log('✔ Initial sample booking seeded.');
 
   console.log('PostgreSQL Database seeding completed successfully! ✨');
 }

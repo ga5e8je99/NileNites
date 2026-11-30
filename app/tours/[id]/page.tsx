@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { db } from '@/lib/db';
 import { formatCurrency } from '@/lib/utils';
 import { 
+
   ArrowLeft, 
   Compass, 
   MapPin, 
@@ -12,6 +13,10 @@ import {
   Check, 
   ShieldCheck
 } from 'lucide-react';
+
+// Always render from the database (no stale build-time data).
+export const dynamic = 'force-dynamic';
+
 
 export default async function TourDetailPage({ params }: { params: { id: string } }) {
   const tour = await db.getTourById(params.id);

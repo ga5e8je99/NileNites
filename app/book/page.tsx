@@ -17,8 +17,23 @@ import {
   ArrowRight, 
   Printer, 
   QrCode,
-  Lock
+  Smartphone,
+  Upload,
+  Clock
 } from 'lucide-react';
+import { PaymentMethod } from '@/types';
+
+// Where customers send the money. The client sets these in .env.
+const INSTAPAY = process.env.NEXT_PUBLIC_INSTAPAY_HANDLE || '';
+const VODAFONE = process.env.NEXT_PUBLIC_VODAFONE_CASH_NUMBER || '';
+const PAY_NOTE = process.env.NEXT_PUBLIC_PAYMENT_NOTE || '';
+const MAX_PROOF_BYTES = 1024 * 1024;
+
+const isoDay = (offset: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return d.toISOString().slice(0, 10);
+};
 
 function BookingContent() {
   const searchParams = useSearchParams();
@@ -44,22 +59,22 @@ function BookingContent() {
   const [selectedTourPkgId, setSelectedTourPkgId] = useState('');
 
   // Default dates: tomorrow to +3 days
-  const [startDate, setStartDate] = useState('2026-12-05');
-  const [endDate, setEndDate] = useState('2026-12-08');
+  const [startDate, setStartDate] = useState(() => isoDay(1));
+  const [endDate, setEndDate] = useState(() => isoDay(4));
   const [guestsCount, setGuestsCount] = useState(2);
 
   // Guest details
   const [guestName, setGuestName] = useState(user?.name || '');
   const [guestEmail, setGuestEmail] = useState(user?.email || '');
-  const [guestPhone, setGuestPhone] = useState('+20 100 000 0000');
+  const [guestPhone, setGuestPhone] = useState('');
   const [specialRequests, setSpecialRequests] = useState('');
 
-  // Payment details
-  const [paymentMethod, setPaymentMethod] = useState<'credit_card' | 'debit_card' | 'cash_on_arrival'>('credit_card');
-  const [cardNumber, setCardNumber] = useState('4532 •••• •••• 8892');
-  const [cardExpiry, setCardExpiry] = useState('10/28');
-  const [cardCvv, setCardCvv] = useState('884');
-  const [cardHolder, setCardHolder] = useState(user?.name || 'Ahmed Gamal');
+  // Payment details (manual: the admin confirms after seeing the transfer)
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('instapay');
+  const [paymentReference, setPaymentReference] = useState('');
+  const [paymentProof, setPaymentProof] = useState('');
+  const [proofName, setProofName] = useState('');
+  const [stepError, setStepError] = useState('');
 
   // Confirmation result
   const [confirmedBooking, setConfirmedBooking] = useState<Booking | null>(null);
@@ -79,21 +94,7 @@ function BookingContent() {
 
   const fetchTargetItem = async () => {
     if (!itemId) {
-      try {
-        setLoadingItem(true);
-        const res = await fetch('/api/hotels/cairo-pyramids-view');
-        const data = await res.json();
-        if (data.hotel) {
-          setHotel(data.hotel);
-          if (data.hotel.rooms?.length > 0) {
-            setSelectedRoomId(data.hotel.rooms[0].id);
-          }
-        }
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoadingItem(false);
-      }
+      setLoadingItem(false);
       return;
     }
     try {
@@ -163,7 +164,7 @@ function BookingContent() {
       return { itemName: tour.name, itemImage: tour.image, location: tour.location, unitName: selectedPkg?.type || (isRTL ? 'الباقة المميزة' : 'Standard Package'), rate, unitsCount: guestsCount, unitLabel: isRTL ? 'أفراد' : 'Guests', subtotal, taxes, total };
     }
 
-    return { itemName: isRTL ? 'حجز مصري فاخر' : 'Luxury Egyptian Reservation', itemImage: '/img/Icon.png', location: 'Cairo, Egypt', unitName: isRTL ? 'باقة قياسية' : 'Standard', rate: 100, unitsCount: 1, unitLabel: isRTL ? 'وحدة' : 'Unit', subtotal: 100, taxes: 10, total: 110 };
+    return null;
   };
 
   const pricing = calculatePricing();
@@ -173,28 +174,23 @@ function BookingContent() {
     setErrorMsg('');
 
     try {
+      // The server looks the item up and calculates the price itself.
       const payload = {
         type,
-        itemId: itemId || (hotel?.id || car?.id || tour?.id || 'res-1'),
-        itemName: pricing.itemName,
-        itemImage: pricing.itemImage,
-        itemLocation: pricing.location,
-        totalPrice: pricing.total,
+        itemId,
+        roomId: type === 'hotel' ? selectedRoomId : undefined,
+        carModelId: type === 'car' ? selectedCarModelId : undefined,
+        tourPackageId: type === 'tour' ? selectedTourPkgId : undefined,
+        startDate,
+        endDate: type !== 'tour' ? endDate : undefined,
+        guests: guestsCount,
+        specialRequests,
         paymentMethod,
-        userName: guestName || (isRTL ? 'نزيل نايل نايتس' : 'Guest Traveler'),
+        paymentReference: paymentMethod !== 'cash_on_arrival' ? paymentReference : undefined,
+        paymentProof: paymentMethod !== 'cash_on_arrival' ? paymentProof || undefined : undefined,
+        userName: guestName,
         userEmail: guestEmail,
-        userPhone: guestPhone,
-        details: {
-          roomName: type === 'hotel' ? pricing.unitName : undefined,
-          carModel: type === 'car' ? pricing.unitName : undefined,
-          tourPackage: type === 'tour' ? pricing.unitName : undefined,
-          startDate,
-          endDate: type !== 'tour' ? endDate : undefined,
-          nights: type === 'hotel' ? pricing.unitsCount : undefined,
-          days: type === 'car' ? pricing.unitsCount : undefined,
-          guests: guestsCount,
-          specialRequests
-        }
+        userPhone: guestPhone
       };
 
       const res = await fetch('/api/bookings', {
@@ -222,6 +218,25 @@ function BookingContent() {
       <div className="py-32 text-center">
         <div className="w-10 h-10 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
         <p className="text-sm text-slate-500">{t('common.loading')}</p>
+      </div>
+    );
+  }
+
+  // Nothing to book: no item in the link, or the item no longer exists.
+  if (!pricing) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-24 text-center space-y-4">
+        <h1 className="text-2xl font-black text-slate-900">
+          {isRTL ? 'لم يتم اختيار خدمة للحجز' : 'Nothing selected to book'}
+        </h1>
+        <p className="text-sm text-slate-500">
+          {isRTL ? 'اختر فندقاً أو سيارة أو رحلة أولاً ثم اضغط احجز الآن.' : 'Choose a hotel, car or tour first, then press Book now.'}
+        </p>
+        <div className="flex flex-wrap justify-center gap-3 pt-2">
+          <Link href="/hotels" className="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">{t('search.tab_hotels')}</Link>
+          <Link href="/cars" className="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">{t('search.tab_cars')}</Link>
+          <Link href="/tours" className="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">{t('search.tab_tours')}</Link>
+        </div>
       </div>
     );
   }
@@ -402,9 +417,20 @@ function BookingContent() {
                 </div>
               </div>
 
+              {stepError && (
+                <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs">{stepError}</div>
+              )}
+
               <button
                 type="button"
-                onClick={() => setStep(2)}
+                onClick={() => {
+                  if (type !== 'tour' && new Date(endDate) <= new Date(startDate)) {
+                    setStepError(isRTL ? 'تاريخ النهاية يجب أن يكون بعد تاريخ البداية.' : 'End date must be after the start date.');
+                    return;
+                  }
+                  setStepError('');
+                  setStep(2);
+                }}
                 className="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-amber-500 hover:text-slate-950 text-white font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2 shadow-lg"
               >
                 <span>{isRTL ? 'المتابعة إلى بيانات النزيل' : 'Continue to Guest Details'}</span>
@@ -476,24 +502,29 @@ function BookingContent() {
                 </div>
               </div>
 
+              {stepError && (
+                <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs">{stepError}</div>
+              )}
+
               <button
                 type="button"
                 onClick={() => {
-                  if (!guestName || !guestEmail) {
-                    alert(isRTL ? 'يرجى إدخال الاسم والبريد الإلكتروني.' : 'Please provide your name and email address.');
+                  if (!guestName.trim() || !guestEmail.trim() || !guestPhone.trim()) {
+                    setStepError(isRTL ? 'يرجى إدخال الاسم والبريد الإلكتروني ورقم الهاتف.' : 'Please enter your name, email and phone number.');
                     return;
                   }
+                  setStepError('');
                   setStep(3);
                 }}
                 className="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-amber-500 hover:text-slate-950 text-white font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2 shadow-lg"
               >
-                <span>{isRTL ? 'المتابعة إلى الدفع الآمن' : 'Proceed to Secure Checkout'}</span>
+                <span>{isRTL ? 'المتابعة إلى الدفع' : 'Continue to payment'}</span>
                 <ArrowRight className="w-4 h-4 rtl-flip" />
               </button>
             </div>
           )}
 
-          {/* STEP 3: PAYMENT METHOD */}
+          {/* STEP 3: PAYMENT METHOD (manual, confirmed by the admin) */}
           {step === 3 && (
             <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-6">
               <div>
@@ -502,128 +533,135 @@ function BookingContent() {
                 </span>
                 <h2 className="text-2xl font-black text-slate-900">{t('book.payment_method')}</h2>
                 <p className="text-xs text-slate-500 mt-1">
-                  {isRTL ? 'اختر طريقة الدفع المناسبة. اتصال مشفر بمعايير بنكية 256-bit SSL.' : 'Choose your preferred payment method. Encrypted with 256-bit SSL.'}
+                  {isRTL
+                    ? 'حوّل المبلغ ثم اكتب رقم العملية أو ارفع صورة التحويل. نؤكد الحجز بعد مراجعة الدفع.'
+                    : 'Send the amount, then enter the transfer reference or upload a screenshot. We confirm your booking after checking the payment.'}
                 </p>
               </div>
 
               {errorMsg && (
-                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs">
+                <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs">
                   {errorMsg}
                 </div>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div
-                  onClick={() => setPaymentMethod('credit_card')}
-                  className={`p-4 rounded-2xl border cursor-pointer transition flex items-center gap-3 ${
-                    paymentMethod === 'credit_card'
-                      ? 'border-amber-500 bg-amber-500/5 ring-1 ring-amber-500'
-                      : 'border-slate-200 hover:border-slate-300'
-                  }`}
-                >
-                  <CreditCard className="w-5 h-5 text-amber-500" />
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900">{t('book.credit_card')}</h4>
-                    <p className="text-[10px] text-slate-400">Visa, Mastercard, Amex</p>
-                  </div>
-                </div>
-
-                <div
-                  onClick={() => setPaymentMethod('cash_on_arrival')}
-                  className={`p-4 rounded-2xl border cursor-pointer transition flex items-center gap-3 ${
-                    paymentMethod === 'cash_on_arrival'
-                      ? 'border-amber-500 bg-amber-500/5 ring-1 ring-amber-500'
-                      : 'border-slate-200 hover:border-slate-300'
-                  }`}
-                >
-                  <Banknote className="w-5 h-5 text-emerald-500" />
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900">{t('book.cash_on_arrival')}</h4>
-                    <p className="text-[10px] text-slate-400">{isRTL ? 'مضمون بتأكيد فوري' : 'Guaranteed with phone check'}</p>
-                  </div>
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {([
+                  { id: 'instapay', label: 'InstaPay', hint: isRTL ? 'تحويل فوري' : 'Instant transfer', icon: <Smartphone className="w-5 h-5 text-amber-500" /> },
+                  { id: 'vodafone_cash', label: 'Vodafone Cash', hint: isRTL ? 'محفظة إلكترونية' : 'Mobile wallet', icon: <Smartphone className="w-5 h-5 text-red-500" /> },
+                  { id: 'cash_on_arrival', label: isRTL ? 'نقداً عند الوصول' : 'Cash on arrival', hint: isRTL ? 'تدفع عند الاستلام' : 'Pay when you arrive', icon: <Banknote className="w-5 h-5 text-emerald-500" /> },
+                ] as { id: PaymentMethod; label: string; hint: string; icon: React.ReactNode }[]).map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => { setPaymentMethod(m.id); setErrorMsg(''); }}
+                    aria-pressed={paymentMethod === m.id}
+                    className={`p-4 rounded-2xl border text-start transition flex items-center gap-3 ${
+                      paymentMethod === m.id
+                        ? 'border-amber-500 bg-amber-500/5 ring-1 ring-amber-500'
+                        : 'border-slate-200 hover:border-slate-300'
+                    }`}
+                  >
+                    {m.icon}
+                    <div>
+                      <h4 className="text-xs font-bold text-slate-900">{m.label}</h4>
+                      <p className="text-[10px] text-slate-400">{m.hint}</p>
+                    </div>
+                  </button>
+                ))}
               </div>
 
-              {paymentMethod === 'credit_card' && (
+              {paymentMethod !== 'cash_on_arrival' && (
                 <div className="space-y-4 pt-2">
+                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+                    <p className="font-bold text-slate-800">
+                      {isRTL ? `حوّل ${formatCurrency(pricing.total)} إلى:` : `Send ${formatCurrency(pricing.total)} to:`}
+                    </p>
+                    {paymentMethod === 'instapay' && (INSTAPAY
+                      ? <p className="font-mono font-bold text-slate-900 text-sm" dir="ltr">{INSTAPAY}</p>
+                      : <p className="text-slate-500">{isRTL ? 'بيانات الدفع غير مضافة بعد. تواصل مع الشركة لمعرفة رقم التحويل.' : 'Payment details are not set yet. Contact the company for the transfer number.'}</p>)}
+                    {paymentMethod === 'vodafone_cash' && (VODAFONE
+                      ? <p className="font-mono font-bold text-slate-900 text-sm" dir="ltr">{VODAFONE}</p>
+                      : <p className="text-slate-500">{isRTL ? 'بيانات الدفع غير مضافة بعد. تواصل مع الشركة لمعرفة رقم المحفظة.' : 'Payment details are not set yet. Contact the company for the wallet number.'}</p>)}
+                    {PAY_NOTE && <p className="text-slate-500">{PAY_NOTE}</p>}
+                  </div>
+
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                      {isRTL ? 'اسم حامل البطاقة' : 'Cardholder Name'}
+                    <label htmlFor="pay-ref" className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                      {isRTL ? 'رقم العملية / المرجع' : 'Transfer reference number'}
                     </label>
                     <input
+                      id="pay-ref"
                       type="text"
-                      required
-                      value={cardHolder}
-                      onChange={(e) => setCardHolder(e.target.value)}
-                      placeholder={isRTL ? 'أحمد جمال' : 'Ahmed Gamal'}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-amber-500"
+                      value={paymentReference}
+                      onChange={(e) => setPaymentReference(e.target.value)}
+                      maxLength={100}
+                      dir="ltr"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:border-amber-500"
                     />
                   </div>
 
                   <div>
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                      {isRTL ? 'رقم البطاقة البنكية' : 'Card Number'}
+                      {isRTL ? 'أو ارفع صورة التحويل (اختياري إذا كتبت الرقم)' : 'Or upload a screenshot (optional if you entered the number)'}
                     </label>
-                    <div className="relative">
-                      <CreditCard className="w-4 h-4 absolute start-3 top-3 text-slate-400" />
+                    <label className="flex items-center gap-2 px-4 py-3 rounded-xl border border-dashed border-slate-300 hover:border-amber-500 cursor-pointer text-xs text-slate-600">
+                      <Upload className="w-4 h-4" />
+                      <span>{proofName || (isRTL ? 'اختر صورة (PNG أو JPG، أقل من 1 ميجا)' : 'Choose an image (PNG or JPG, under 1 MB)')}</span>
                       <input
-                        type="text"
-                        required
-                        value={cardNumber}
-                        onChange={(e) => setCardNumber(e.target.value)}
-                        placeholder="4532 •••• •••• 8892"
-                        className="w-full ps-9 pe-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-amber-500"
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        className="sr-only"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (!f) return;
+                          if (f.size > MAX_PROOF_BYTES) {
+                            setErrorMsg(isRTL ? 'الصورة أكبر من 1 ميجا.' : 'Image is larger than 1 MB.');
+                            e.target.value = '';
+                            return;
+                          }
+                          const reader = new FileReader();
+                          reader.onload = () => { setPaymentProof(String(reader.result)); setProofName(f.name); setErrorMsg(''); };
+                          reader.readAsDataURL(f);
+                        }}
                       />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                        {isRTL ? 'تاريخ الانتهاء' : 'Expiry Date'}
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={cardExpiry}
-                        onChange={(e) => setCardExpiry(e.target.value)}
-                        placeholder="MM/YY"
-                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-amber-500"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                        {isRTL ? 'رمز الأمان (CVV)' : 'CVV / CVC'}
-                      </label>
-                      <input
-                        type="password"
-                        required
-                        maxLength={4}
-                        value={cardCvv}
-                        onChange={(e) => setCardCvv(e.target.value)}
-                        placeholder="•••"
-                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:border-amber-500"
-                      />
-                    </div>
+                    </label>
+                    {paymentProof && (
+                      <button type="button" onClick={() => { setPaymentProof(''); setProofName(''); }} className="mt-1 text-[11px] text-red-600 font-bold">
+                        {isRTL ? 'إزالة الصورة' : 'Remove image'}
+                      </button>
+                    )}
                   </div>
                 </div>
               )}
 
-              <div className="flex items-center gap-2 text-xs text-slate-500 pt-2">
-                <Lock className="w-4 h-4 text-emerald-500 shrink-0" />
+              {paymentMethod === 'cash_on_arrival' && (
+                <p className="text-xs text-slate-600 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                  {isRTL ? 'ندفع عند الوصول. سيتواصل معك فريقنا على الهاتف لتأكيد الحجز.' : 'You pay on arrival. Our team will call you to confirm the booking.'}
+                </p>
+              )}
+
+              <div className="flex items-start gap-2 text-xs text-slate-500 pt-1">
+                <Clock className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                 <span>
-                  {isRTL ? 'بيانات الدفع مشفرة ومؤمنة بالكامل وفق أعلى المعايير البنكية العالمية.' : 'Your payment data is securely handled with end-to-end bank standard encryption.'}
+                  {isRTL ? 'الحجز يبقى قيد المراجعة حتى نتأكد من الدفع، ثم يصلك تأكيد.' : 'Your booking stays pending until we verify the payment, then you get a confirmation.'}
                 </span>
               </div>
 
               <button
                 type="button"
                 disabled={isSubmitting}
-                onClick={handleConfirmReservation}
+                onClick={() => {
+                  if (paymentMethod !== 'cash_on_arrival' && !paymentReference.trim() && !paymentProof) {
+                    setErrorMsg(isRTL ? 'اكتب رقم العملية أو ارفع صورة التحويل.' : 'Enter the transfer reference or upload a screenshot.');
+                    return;
+                  }
+                  handleConfirmReservation();
+                }}
                 className="w-full py-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-sm uppercase tracking-wider transition shadow-xl shadow-amber-500/25 flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 <span>
-                  {isSubmitting ? t('book.processing') : `${isRTL ? 'تأكيد الحجز والدفع' : 'Confirm & Pay'} ${formatCurrency(pricing.total)}`}
+                  {isSubmitting ? (isRTL ? 'جاري إرسال الطلب...' : 'Sending request...') : `${isRTL ? 'إرسال طلب الحجز' : 'Send booking request'} - ${formatCurrency(pricing.total)}`}
                 </span>
                 <CheckCircle2 className="w-4 h-4" />
               </button>
@@ -641,18 +679,18 @@ function BookingContent() {
                   </div>
                   <div>
                     <h2 className="text-2xl font-black text-slate-900 tracking-tight">
-                      {isRTL ? 'قسيمة حجز نايل نايتس الملكية' : 'NileNites Luxury Voucher'}
+                      {isRTL ? 'طلب حجز نايل نايتس' : 'NileNites Booking Request'}
                     </h2>
                     <p className="text-xs text-slate-400">
-                      {isRTL ? 'وثيقة الحجز السياحي المعتمدة في مصر' : 'Official Pharaonic Travel Confirmation'}
+                      {isRTL ? 'ليست تأكيداً نهائياً. يصلك تأكيد بعد مراجعة الدفع.' : 'Not final yet. You get a confirmation after we verify payment.'}
                     </p>
                   </div>
                 </div>
 
                 <div className="text-center sm:text-end">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold text-xs border border-emerald-200">
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>{isRTL ? 'تم تأكيد الحجز بنجاح' : 'Booking Confirmed'}</span>
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-800 font-bold text-xs border border-amber-200">
+                    <Clock className="w-4 h-4" />
+                    <span>{isRTL ? 'تم استلام الطلب، قيد مراجعة الدفع' : 'Request received, payment under review'}</span>
                   </div>
                   <p className="text-xs text-slate-500 font-mono mt-1 font-bold">
                     {t('book.voucher_code')}: <span className="text-slate-900">{confirmedBooking.id}</span>
@@ -689,6 +727,13 @@ function BookingContent() {
                     <div className="flex justify-between">
                       <span className="text-slate-500">{isRTL ? 'عدد الضيوف:' : 'Guests / Travelers:'}</span>
                       <span className="font-bold text-slate-800">{confirmedBooking.details.guests || 2} {isRTL ? 'أفراد' : 'Persons'}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-500">{isRTL ? 'الدفع:' : 'Payment:'}</span>
+                      <span className="font-bold text-slate-800">
+                        {confirmedBooking.paymentMethod === 'instapay' ? 'InstaPay' : confirmedBooking.paymentMethod === 'vodafone_cash' ? 'Vodafone Cash' : (isRTL ? 'نقداً عند الوصول' : 'Cash on arrival')}
+                        {confirmedBooking.paymentReference ? ` (${confirmedBooking.paymentReference})` : ''}
+                      </span>
                     </div>
                     {confirmedBooking.details.specialRequests && (
                       <div className="pt-2 border-t border-slate-200 text-slate-600">
@@ -804,7 +849,7 @@ function BookingContent() {
               <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-900 flex items-start gap-2.5">
                 <ShieldCheck className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <span>
-                  {isRTL ? 'لا توجد أي رسوم حجز إضافية! إلغاء مجاني حتى 24 ساعة قبل موعد الوصول.' : 'No booking fee! Free cancellation up to 24 hours before check-in or pickup.'}
+                  {process.env.NEXT_PUBLIC_CANCELLATION_POLICY || (isRTL ? 'سياسة الإلغاء تحددها الشركة وتصلك مع تأكيد الحجز.' : 'The company sets the cancellation policy and sends it with your confirmation.')}
                 </span>
               </div>
             </div>

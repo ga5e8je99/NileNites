@@ -2,7 +2,16 @@ import jwt from 'jsonwebtoken';
 import { NextRequest } from 'next/server';
 import { User } from '@/types';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'nilenites-luxury-hotel-booking-secret-key-2026';
+// JWT_SECRET is required. There is no default value on purpose: a known
+// secret would let anyone forge an admin token. Generate one with:
+//   openssl rand -base64 48
+function getJwtSecret(): string {
+  const secret = process.env.JWT_SECRET;
+  if (!secret || secret.length < 32) {
+    throw new Error('JWT_SECRET is missing or shorter than 32 characters. Set it in your environment (.env).');
+  }
+  return secret;
+}
 
 export interface TokenPayload {
   id: string;
@@ -12,12 +21,12 @@ export interface TokenPayload {
 }
 
 export function signToken(payload: TokenPayload): string {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' });
+  return jwt.sign(payload, getJwtSecret(), { expiresIn: '7d' });
 }
 
 export function verifyToken(token: string): TokenPayload | null {
   try {
-    return jwt.verify(token, JWT_SECRET) as TokenPayload;
+    return jwt.verify(token, getJwtSecret()) as TokenPayload;
   } catch {
     return null;
   }

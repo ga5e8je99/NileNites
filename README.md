@@ -32,16 +32,21 @@ A modern, full-stack hotel, car rental, and tour booking application built with 
 
 ---
 
-## 🔑 Demo Accounts
+## Payments (manual)
+There is no card processing. At checkout the customer picks InstaPay, Vodafone Cash or cash on arrival, then enters the transfer reference or uploads a screenshot. The booking stays **pending** until an admin confirms the payment in `/admin`. Confirmation and cancellation emails are sent if SMTP is configured.
 
-| Role | Email | Password |
-|------|-------|----------|
-| **Guest Traveler** | `user@example.com` | `password123` |
-| **Admin Manager** | `admin@nilenites.com` | `admin123` |
+## Admin
+Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (10+ chars) and run the seed once to create the admin. Open `/admin` to confirm or cancel bookings, check payment proofs, read contact messages, and manage hotels, rooms, cars, tours, prices and availability.
 
-*(Fast demo login buttons are provided directly on the Login page!)*
+## Environment
+Copy `.env.example` to `.env` and fill it in. `DATABASE_URL` (PostgreSQL) and `JWT_SECRET` (32+ chars) are required; the app will not start without them. There are no demo accounts and no JSON-file fallback. SMTP variables are optional (emails are skipped if unset).
 
----
+## Deploy
+1. Create a PostgreSQL database (Neon, Supabase, Railway or your own server).
+2. Set the variables from `.env.example` on the host.
+3. `npm install && npx prisma db push && npm run build && npm start`
+4. Run the seed once (`npm run prisma:seed`) to create the admin and starter catalog.
+Note: Vercel Hobby is for non-commercial use; use a paid plan or another host for a client.
 
 ## 🚀 Getting Started
 

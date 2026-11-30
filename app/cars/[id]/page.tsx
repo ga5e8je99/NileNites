@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { db } from '@/lib/db';
 import { formatCurrency } from '@/lib/utils';
 import { 
+
   ArrowLeft, 
   Users, 
   ShieldCheck, 
@@ -11,6 +12,10 @@ import {
   Fuel, 
   KeyRound
 } from 'lucide-react';
+
+// Always render from the database (no stale build-time data).
+export const dynamic = 'force-dynamic';
+
 
 export default async function CarDetailPage({ params }: { params: { id: string } }) {
   const car = await db.getCarById(params.id);

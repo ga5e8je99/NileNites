@@ -505,21 +505,17 @@ export const initialReviews: Review[] = [
   }
 ];
 
-export const initialUsers: User[] = [
-  {
-    id: "user-1",
-    name: "Ahmed Gamal",
-    email: "user@example.com",
-    password: bcrypt.hashSync(process.env.DEFAULT_USER_PASSWORD || "Guest#NileNites2026!Secured", 10),
-    role: "user",
-    createdAt: new Date().toISOString()
-  },
-  {
-    id: "admin-1",
-    name: "System Administrator",
-    email: process.env.ADMIN_EMAIL || "admin@nilenites.com",
-    password: bcrypt.hashSync(process.env.ADMIN_PASSWORD || "Admin#NileNites2026!Secured", 10),
-    role: "admin",
-    createdAt: new Date().toISOString()
-  }
-];
+// The only seeded account is the admin, and only if ADMIN_PASSWORD is set.
+// No demo users and no default passwords exist in this repo.
+export const initialUsers: User[] = process.env.ADMIN_PASSWORD && process.env.ADMIN_EMAIL
+  ? [
+      {
+        id: "admin-1",
+        name: "Administrator",
+        email: (process.env.ADMIN_EMAIL || "").trim().toLowerCase(),
+        password: bcrypt.hashSync(process.env.ADMIN_PASSWORD, 10),
+        role: "admin",
+        createdAt: new Date().toISOString()
+      }
+    ]
+  : [];
