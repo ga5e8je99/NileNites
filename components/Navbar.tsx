@@ -53,7 +53,7 @@ export default function Navbar() {
               <span className="font-extrabold text-xl tracking-wide bg-gradient-to-r from-white via-slate-100 to-amber-400 bg-clip-text text-transparent whitespace-nowrap">
                 {t('brand.name')}
               </span>
-              <span className="text-[10px] uppercase tracking-wider text-amber-400 font-semibold -mt-0.5 whitespace-nowrap">
+              <span className="hidden 2xl:block text-[10px] uppercase tracking-wider text-amber-400 font-semibold -mt-0.5 whitespace-nowrap">
                 {t('brand.tagline')}
               </span>
             </div>
@@ -67,13 +67,13 @@ export default function Navbar() {
                 <Link
                   key={link.name}
                   href={link.href}
-                  className={`px-3 2xl:px-3.5 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2 whitespace-nowrap shrink-0 ${
+                  className={`px-2.5 2xl:px-3.5 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2 whitespace-nowrap shrink-0 ${
                     isActive
                       ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30 font-bold'
                       : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
                   }`}
                 >
-                  <link.icon className="w-4 h-4 opacity-80 shrink-0" />
+                  <link.icon className="hidden 2xl:block w-4 h-4 opacity-80 shrink-0" />
                   <span>{link.name}</span>
                 </Link>
               );
