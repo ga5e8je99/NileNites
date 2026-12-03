@@ -31,6 +31,12 @@ function LoginForm() {
       setError(res.error || (isRTL ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة' : 'Invalid email or password'));
       setLoading(false);
     } else {
+      // Invalidate the client router cache first: while logged out, Next.js
+      // prefetches the footer's /dashboard link, and middleware's 307 redirect
+      // to /login gets cached for ~30s. Without this, router.push('/dashboard')
+      // right after login serves the cached redirect and bounces the user back
+      // to /login?redirect=/dashboard with the button stuck on "Loading...".
+      router.refresh();
       // Redirect to target or dashboard
       if (redirectPath) {
         router.push(redirectPath);

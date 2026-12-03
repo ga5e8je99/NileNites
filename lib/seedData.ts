@@ -56,7 +56,7 @@ export const initialHotels: Hotel[] = [
     image: "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/23/69/8d/92/triumph-plaza-hotel.jpg?w=1200&h=-1&s=1",
     galleryImages: [
       "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/23/69/8d/92/triumph-plaza-hotel.jpg?w=1200&h=-1&s=1",
-      "https://cf.bstatic.com/xdata/images/hotel/max1024x768/504400874.jpg?k=0790e9a7cdece983b7df88919a8c839d25209b6d6e45cf8ac34470c4513d8fdf&o=&hp=1"
+      "/images/hotel-room.jpg"
     ],
     description: "Situated on the prestigious Zamalek Island directly on the tranquil banks of the River Nile. Features award-winning international cuisine, riverside terrace, marina dock, and opulent rooms with river vistas.",
     amenities: ["Nile River View", "Infinity Pool", "24/7 Room Service", "Valet Parking", "Cocktail Lounge", "Fitness Center", "High-speed Internet"],
@@ -68,7 +68,7 @@ export const initialHotels: Hotel[] = [
         maxPeople: 2,
         price: 200,
         options: ["Nile River Balcony", "Soundproofed", "Coffee Machine", "Free Wi-Fi"],
-        image: "https://cf.bstatic.com/xdata/images/hotel/max1024x768/504400874.jpg?k=0790e9a7cdece983b7df88919a8c839d25209b6d6e45cf8ac34470c4513d8fdf&o=&hp=1",
+        image: "/images/hotel-room.jpg",
         available: true
       },
       {
@@ -93,9 +93,9 @@ export const initialHotels: Hotel[] = [
     ratingValue: 4.4,
     reviewCount: 215,
     priceFrom: 150,
-    image: "https://www.hotelscombined.com/himg/76/b7/f9/leonardo-1128388-Exterior_Night_Shot_O-145902.jpg",
+    image: "/images/grand-cairo.jpg",
     galleryImages: [
-      "https://www.hotelscombined.com/himg/76/b7/f9/leonardo-1128388-Exterior_Night_Shot_O-145902.jpg",
+      "/images/grand-cairo.jpg",
       "https://dq5r178u4t83b.cloudfront.net/wp-content/uploads/sites/23/2023/01/31113651/Infinty-pool-1170x780.jpg"
     ],
     description: "A historic icon in the pulsating heart of Downtown Cairo, moments away from the Egyptian Museum. Blends neoclassical architecture with cutting-edge 5-star comforts and vibrant culinary choices.",
@@ -123,9 +123,9 @@ export const initialHotels: Hotel[] = [
     ratingValue: 4.9,
     reviewCount: 510,
     priceFrom: 180,
-    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT5qTSGCLtNA1N0glGkUaZs8Zr9rnftSsQ6Mg&s",
+    image: "/images/alexandria.jpg",
     galleryImages: [
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT5qTSGCLtNA1N0glGkUaZs8Zr9rnftSsQ6Mg&s",
+      "/images/alexandria.jpg",
       "https://cache.marriott.com/content/dam/marriott-renditions/MIAAC/miaac-suite-0040-hor-clsc.jpg?output-quality=90&interpolation=progressive-bilinear&downsize=562px:366px"
     ],
     description: "Perched gracefully on the Mediterranean shore along Alexandria's famed Corniche. Enjoy fresh sea breezes, private sandy beach access, fresh Mediterranean seafood, and easy access to the Bibliotheca Alexandrina.",
@@ -166,7 +166,7 @@ export const initialHotels: Hotel[] = [
     image: "https://www.zubludiving.com/images/Egypt-Red-Sea/Sharm-North/Sharm-El-Sheikh-Hurghada-Dahab-banner.jpg",
     galleryImages: [
       "https://www.zubludiving.com/images/Egypt-Red-Sea/Sharm-North/Sharm-El-Sheikh-Hurghada-Dahab-banner.jpg",
-      "https://media.istockphoto.com/id/104731717/photo/luxury-resort.jpg?s=612x612&w=0&k=20&c=cODMSPemYyrn1FHake1xYz9M8r15iOfGz9Aosy9Db7mI="
+      "/images/sharm-pool.jpg"
     ],
     description: "An exotic oasis nestled between the Sinai Mountains and the vibrant turquoise coral reefs of the Red Sea. Private diving marina, aqua park, 6 international restaurants, and world-class snorkeling.",
     amenities: ["All-Inclusive Options", "Private Coral Reef & Pier", "Water Sports & Diving Center", "Olympic Pools", "Kids Club", "Nightly Entertainment"],
@@ -217,7 +217,7 @@ export const initialHotels: Hotel[] = [
         maxPeople: 2,
         price: 165,
         options: ["West Bank Sunset View", "Antique Furnishings", "Egyptian Cotton Linens", "Free Breakfast"],
-        image: "https://cf.bstatic.com/xdata/images/hotel/max1024x768/504400874.jpg?k=0790e9a7cdece983b7df88919a8c839d25209b6d6e45cf8ac34470c4513d8fdf&o=&hp=1",
+        image: "/images/hotel-room.jpg",
         available: true
       }
     ]
@@ -302,7 +302,7 @@ export const initialCars: Car[] = [
     ratingValue: 4.8,
     availability: 10,
     type: "Sedan",
-    image: "https://toyota.com.eg/storage/39982/conversions/image025-optimized.jpg",
+    image: "/images/corolla.jpg",
     description: "Reliable, exceptionally fuel-efficient sedan equipped with modern safety sensors, Apple CarPlay, and smooth automatic transmission. Ideal for city tours and long highway drives across Egypt.",
     models: [
       {
@@ -311,7 +311,7 @@ export const initialCars: Car[] = [
         maxPeople: 5,
         price: 45,
         features: "Automatic, Air Conditioning, Bluetooth, Rear Camera, Cruise Control",
-        image: "https://toyota.com.eg/storage/39982/conversions/image025-optimized.jpg"
+        image: "/images/corolla.jpg"
       },
       {
         id: "model-corolla-hybrid",
@@ -319,7 +319,7 @@ export const initialCars: Car[] = [
         maxPeople: 5,
         price: 55,
         features: "Eco Hybrid Engine, Ultra Low Fuel, GPS Navigation, Keyless Entry",
-        image: "https://toyota.com.eg/storage/39982/conversions/image025-optimized.jpg"
+        image: "/images/corolla.jpg"
       }
     ]
   },
