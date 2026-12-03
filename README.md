@@ -22,7 +22,7 @@ A modern, full-stack hotel, car rental, and tour booking application built with 
 ### 💳 Complete Booking & Checkout Flow
 1. **Selection & Dates**: Real-time calculation of nights/days and pricing.
 2. **Guest Details**: Lead traveler info with special requests.
-3. **Payment**: Credit/Debit Card or Cash on Arrival with secure SSL simulation.
+3. **Payment**: manual payment only (InstaPay, Vodafone Cash or cash on arrival). There is no card processing.
 4. **Instant Voucher**: Downloadable/printable confirmation voucher with unique reference code (e.g. `NN-BK-782194`) and QR simulation.
 
 ### 🔐 Authentication & Roles

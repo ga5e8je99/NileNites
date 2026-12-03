@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { db } from '@/lib/db';
@@ -11,8 +12,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Please provide name, email, and password.' }, { status: 400 });
     }
 
-    if (password.length < 6) {
-      return NextResponse.json({ error: 'Password must be at least 6 characters long.' }, { status: 400 });
+    if (String(password).length < 8) {
+      return NextResponse.json({ error: 'Password must be at least 8 characters long.' }, { status: 400 });
+    }
+
+    if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || email.length > 254) {
+      return NextResponse.json({ error: 'Please enter a valid email address.' }, { status: 400 });
     }
 
     const existingUser = await db.findUserByEmail(email);
@@ -22,8 +27,8 @@ export async function POST(req: NextRequest) {
 
     const hashedPassword = await bcrypt.hash(password, 10);
     const newUser = await db.createUser({
-      id: `user-${Date.now()}`,
-      name: name.trim(),
+      id: `user-${randomUUID()}`,
+      name: String(name).trim().slice(0, 100),
       email: email.trim().toLowerCase(),
       password: hashedPassword,
       role: 'user',

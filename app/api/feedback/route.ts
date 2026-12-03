@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { Review } from '@/types';
@@ -21,11 +22,11 @@ export async function POST(req: NextRequest) {
     }
 
     const newReview: Review = {
-      id: `rev-${Date.now()}`,
-      userName: userName.trim(),
+      id: `rev-${randomUUID()}`,
+      userName: String(userName).trim().slice(0, 100),
       userRole: 'Verified Traveler',
       rating: Math.min(5, Math.max(1, Number(rating))),
-      comment: comment.trim(),
+      comment: String(comment).trim().slice(0, 2000),
       hotelId: hotelId || undefined,
       createdAt: new Date().toISOString().split('T')[0]
     };
