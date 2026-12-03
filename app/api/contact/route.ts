@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth';
@@ -29,11 +30,11 @@ export async function POST(req: NextRequest) {
     }
 
     const newMessage: ContactMessage = {
-      id: `msg-${Date.now()}`,
-      name: name.trim(),
-      email: email.trim(),
-      subject: subject ? subject.trim() : 'General Inquiry',
-      message: message.trim(),
+      id: `msg-${randomUUID()}`,
+      name: String(name).trim().slice(0, 100),
+      email: String(email).trim().slice(0, 254),
+      subject: subject ? String(subject).trim().slice(0, 150) : 'General Inquiry',
+      message: String(message).trim().slice(0, 4000),
       createdAt: new Date().toISOString()
     };
 

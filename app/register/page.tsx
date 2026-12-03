@@ -29,8 +29,8 @@ export default function RegisterPage() {
       return;
     }
 
-    if (password.length < 6) {
-      setError(isRTL ? 'يجب أن لا تقل كلمة المرور عن 6 أحرف' : 'Password must be at least 6 characters long');
+    if (password.length < 8) {
+      setError(isRTL ? 'يجب أن لا تقل كلمة المرور عن 8 أحرف' : 'Password must be at least 8 characters long');
       return;
     }
 
@@ -119,7 +119,7 @@ export default function RegisterPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder={isRTL ? '6 أحرف على الأقل' : 'Minimum 6 characters'}
+                placeholder={isRTL ? '8 أحرف على الأقل' : 'Minimum 8 characters'}
                 className="w-full ps-10 pe-10 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:border-amber-500"
               />
               <button
