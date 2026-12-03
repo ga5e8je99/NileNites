@@ -2,13 +2,11 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { Lock, Mail, User, ArrowRight, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 
 export default function RegisterPage() {
-  const router = useRouter();
   const { register } = useAuth();
   const { t, isRTL } = useLanguage();
 
@@ -41,10 +39,10 @@ export default function RegisterPage() {
       setError(res.error || (isRTL ? 'فشل إنشاء الحساب' : 'Failed to register account'));
       setLoading(false);
     } else {
-      // Invalidate the client router cache so the post-signup navigation does
-      // not reuse a cached middleware redirect for /dashboard (see login page).
-      router.refresh();
-      router.push('/dashboard');
+      // Hard navigation, not router.push: the client prefetch cache can hold
+      // middleware's 307 redirect for /dashboard from before signup, and
+      // router.refresh() does not clear it in Next 14.2 (see login page).
+      window.location.href = '/dashboard';
     }
   };
 

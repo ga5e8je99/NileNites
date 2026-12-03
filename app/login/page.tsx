@@ -2,13 +2,12 @@
 
 import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { Lock, Mail, ArrowRight, Eye, EyeOff } from 'lucide-react';
 
 function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const redirectPath = searchParams.get('redirect');
 
@@ -31,18 +30,15 @@ function LoginForm() {
       setError(res.error || (isRTL ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة' : 'Invalid email or password'));
       setLoading(false);
     } else {
-      // Invalidate the client router cache first: while logged out, Next.js
-      // prefetches the footer's /dashboard link, and middleware's 307 redirect
-      // to /login gets cached for ~30s. Without this, router.push('/dashboard')
-      // right after login serves the cached redirect and bounces the user back
-      // to /login?redirect=/dashboard with the button stuck on "Loading...".
-      router.refresh();
-      // Redirect to target or dashboard
-      if (redirectPath) {
-        router.push(redirectPath);
-      } else {
-        router.push('/dashboard');
-      }
+      // Hard navigation, not router.push: while logged out, Next.js prefetches
+      // the footer's /dashboard link, and middleware's 307 redirect to /login
+      // gets cached for ~30s in the client prefetch cache. router.refresh() does
+      // NOT clear that cached redirect in Next 14.2 (verified live), so a
+      // client-side push right after login serves the stale 307 and bounces the
+      // user back to /login?redirect=/dashboard with the button stuck on
+      // "Loading...". A full page load always re-runs middleware server-side
+      // with the fresh auth cookie.
+      window.location.href = redirectPath || '/dashboard';
     }
   };
 
