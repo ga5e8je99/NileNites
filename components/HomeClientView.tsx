@@ -11,10 +11,10 @@ import DestinationSlider from '@/components/DestinationSlider';
 import HomeReviewsAndContact from '@/components/HomeReviewsAndContact';
 import SectionWave from '@/components/SectionWave';
 import { useLanguage } from '@/context/LanguageContext';
-import { 
-  ShieldCheck, 
-  Dog, 
-  Clock, 
+import {
+  ShieldCheck,
+  Dog,
+  Clock,
   ArrowRight,
   Award
 } from 'lucide-react';
@@ -36,7 +36,7 @@ export default function HomeClientView({
 
   return (
     <div className="flex flex-col gap-20 pb-20 overflow-hidden">
-      
+
       {/* HERO SECTION WITH WAVE */}
       <section className="relative min-h-[680px] lg:min-h-[760px] flex items-center justify-center pt-20 pb-36 sm:pb-40 lg:pb-48 px-4 sm:px-6 lg:px-8">
         {/* Background Image & Luxury Overlays */}
@@ -52,7 +52,7 @@ export default function HomeClientView({
 
         {/* Hero Content */}
         <div className="relative z-10 max-w-5xl mx-auto text-center space-y-8">
-          <div 
+          <div
             data-aos="fade-down"
             data-aos-duration="600"
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-400 text-xs sm:text-sm font-bold uppercase tracking-widest backdrop-blur-md"
@@ -60,7 +60,7 @@ export default function HomeClientView({
             <span>{t('hero.badge')}</span>
           </div>
 
-          <h1 
+          <h1
             data-aos="zoom-in"
             data-aos-duration="800"
             data-aos-delay="100"
@@ -72,7 +72,7 @@ export default function HomeClientView({
             </span>
           </h1>
 
-          <p 
+          <p
             data-aos="fade-up"
             data-aos-duration="800"
             data-aos-delay="200"
@@ -82,7 +82,7 @@ export default function HomeClientView({
           </p>
 
           {/* Interactive Search Bar Widget */}
-          <div 
+          <div
             data-aos="fade-up"
             data-aos-duration="900"
             data-aos-delay="300"
@@ -94,18 +94,18 @@ export default function HomeClientView({
 
         {/* Wave divider at the end of Hero Section */}
         <div className="absolute bottom-0 left-0 right-0 z-20">
-          <SectionWave 
-            position="bottom" 
-            variant="layered" 
-            color="text-slate-50" 
+          <SectionWave
+            position="bottom"
+            variant="layered"
+            color="text-slate-50"
             accentColor="text-amber-500/20"
-            height="h-16 sm:h-24 lg:h-32" 
+            height="h-16 sm:h-24 lg:h-32"
           />
         </div>
       </section>
 
       {/* POPULAR DESTINATIONS SLIDER */}
-      <section 
+      <section
         data-aos="fade-up"
         data-aos-duration="800"
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full"
@@ -135,7 +135,7 @@ export default function HomeClientView({
       </section>
 
       {/* FEATURED HOTELS SECTION */}
-      <section 
+      <section
         data-aos="fade-up"
         data-aos-duration="800"
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full"
@@ -169,7 +169,7 @@ export default function HomeClientView({
       </section>
 
       {/* LUXURY CAR FLEET */}
-      <section 
+      <section
         data-aos="fade-up"
         data-aos-duration="800"
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full"
@@ -205,7 +205,7 @@ export default function HomeClientView({
       </section>
 
       {/* TOP TOURS & EXPERIENCES */}
-      <section 
+      <section
         data-aos="fade-up"
         data-aos-duration="800"
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full"
@@ -239,7 +239,7 @@ export default function HomeClientView({
       </section>
 
       {/* NILE NITES ADVANTAGE */}
-      <section 
+      <section
         data-aos="fade-up"
         data-aos-duration="800"
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full"
@@ -257,7 +257,7 @@ export default function HomeClientView({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div 
+          <div
             data-aos="zoom-in-up"
             data-aos-delay="100"
             className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition"
@@ -271,7 +271,7 @@ export default function HomeClientView({
             </p>
           </div>
 
-          <div 
+          <div
             data-aos="zoom-in-up"
             data-aos-delay="200"
             className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition"
@@ -285,7 +285,7 @@ export default function HomeClientView({
             </p>
           </div>
 
-          <div 
+          <div
             data-aos="zoom-in-up"
             data-aos-delay="300"
             className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition"
@@ -299,7 +299,7 @@ export default function HomeClientView({
             </p>
           </div>
 
-          <div 
+          <div
             data-aos="zoom-in-up"
             data-aos-delay="400"
             className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition"

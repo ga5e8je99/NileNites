@@ -130,8 +130,9 @@ function CarsContent() {
 }
 
 export default function CarsPage() {
+  const { t } = useLanguage();
   return (
-    <Suspense fallback={<div className="py-20 text-center text-xs text-slate-400">Loading fleet...</div>}>
+    <Suspense fallback={<div className="py-20 text-center text-xs text-slate-400">{t('common.loading')}</div>}>
       <CarsContent />
     </Suspense>
   );

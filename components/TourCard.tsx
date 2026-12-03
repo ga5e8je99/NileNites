@@ -58,7 +58,7 @@ export default function TourCard({ tour, delay = 0 }: { tour: Tour; delay?: numb
           <div className="mt-4 p-3 rounded-2xl bg-amber-500/5 border border-amber-500/20 text-xs">
             <div className="flex items-center gap-1.5 font-bold text-amber-900">
               <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
-              <span>ميزة الباقة الفرعونية</span>
+              <span>{t('tours.pharaonic_highlight')}</span>
             </div>
             <p className="mt-1 text-slate-600 line-clamp-1">{basePackage?.highlights}</p>
           </div>

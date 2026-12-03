@@ -173,7 +173,7 @@ export default function RoomsPage() {
                 <div>
                   <div className="flex items-center gap-1 text-[11px] text-slate-400 mb-1">
                     <MapPin className="w-3.5 h-3.5 text-amber-500" />
-                    <span>{item.hotel.city}، مصر</span>
+                    <span>{item.hotel.city}{isRTL ? '، ' : ', '}{t('common.egypt')}</span>
                   </div>
                   <h3 className="text-lg font-black text-slate-900 group-hover:text-amber-600 transition">
                     {item.name}

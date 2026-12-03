@@ -48,11 +48,11 @@ export default function CarCard({ car, delay = 0 }: { car: Car; delay?: number }
           <div className="mt-4 grid grid-cols-2 gap-2 text-xs text-slate-600">
             <div className="flex items-center gap-1.5 p-2 rounded-xl bg-slate-50 border border-slate-100">
               <Users className="w-4 h-4 text-slate-400" />
-              <span>{baseModel?.maxPeople || 5} ضيوف</span>
+              <span>{baseModel?.maxPeople || 5} {t('cars.guests_unit')}</span>
             </div>
             <div className="flex items-center gap-1.5 p-2 rounded-xl bg-slate-50 border border-slate-100">
               <Gauge className="w-4 h-4 text-slate-400" />
-              <span>كيلومترات مفتوحة</span>
+              <span>{t('cars.unlimited_km')}</span>
             </div>
           </div>
         </div>

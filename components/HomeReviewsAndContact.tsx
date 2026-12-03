@@ -152,8 +152,8 @@ export default function HomeReviewsAndContact({ initialReviews }: { initialRevie
                   <MapPin className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-white text-xs uppercase">{t('contact.address')}</h4>
-                  <p className="text-xs text-slate-400 mt-0.5">26 شارع 26 يوليو، جزيرة الزمالك، القاهرة، مصر</p>
+                  <h4 className="font-bold text-white text-xs uppercase">{t('contact.address_title')}</h4>
+                  <p className="text-xs text-slate-400 mt-0.5">{t('contact.location')}</p>
                 </div>
               </div>
 

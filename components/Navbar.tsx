@@ -41,67 +41,67 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 glass-nav border-b border-slate-800/80 shadow-lg text-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
+      <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
+        <div className="flex items-center justify-between gap-4 xl:gap-6 h-20">
           
           {/* Brand Logo */}
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-300 flex items-center justify-center shadow-md shadow-amber-500/20 group-hover:scale-105 transition-transform">
+          <Link href="/" className="flex items-center gap-3 group shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-300 flex items-center justify-center shadow-md shadow-amber-500/20 group-hover:scale-105 transition-transform shrink-0">
               <span className="text-navy-950 font-black text-xl tracking-tighter">NN</span>
             </div>
             <div className="flex flex-col">
-              <span className="font-extrabold text-xl tracking-wide bg-gradient-to-r from-white via-slate-100 to-amber-400 bg-clip-text text-transparent">
+              <span className="font-extrabold text-xl tracking-wide bg-gradient-to-r from-white via-slate-100 to-amber-400 bg-clip-text text-transparent whitespace-nowrap">
                 {t('brand.name')}
               </span>
-              <span className="text-[10px] uppercase tracking-wider text-amber-400 font-semibold -mt-0.5">
+              <span className="text-[10px] uppercase tracking-wider text-amber-400 font-semibold -mt-0.5 whitespace-nowrap">
                 {t('brand.tagline')}
               </span>
             </div>
           </Link>
 
           {/* Desktop Nav Links */}
-          <nav className="hidden lg:flex items-center gap-1">
+          <nav className="hidden xl:flex items-center justify-center gap-1.5 2xl:gap-3 flex-1">
             {navLinks.map((link) => {
               const isActive = pathname === link.href;
               return (
                 <Link
                   key={link.name}
                   href={link.href}
-                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-1.5 ${
+                  className={`px-3 2xl:px-3.5 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2 whitespace-nowrap shrink-0 ${
                     isActive
                       ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30 font-bold'
                       : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
                   }`}
                 >
-                  <link.icon className="w-4 h-4 opacity-80" />
-                  {link.name}
+                  <link.icon className="w-4 h-4 opacity-80 shrink-0" />
+                  <span>{link.name}</span>
                 </Link>
               );
             })}
           </nav>
 
           {/* Language Switcher + User Auth Controls */}
-          <div className="hidden sm:flex items-center gap-2.5">
+          <div className="hidden sm:flex items-center gap-3 shrink-0">
             {/* Language Switcher */}
             <button
               onClick={toggleLanguage}
-              className="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-bold text-amber-400 border border-slate-700/80 flex items-center gap-1.5 transition shadow-sm"
+              className="px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-bold text-amber-400 border border-slate-700/80 flex items-center gap-2 transition shadow-sm whitespace-nowrap shrink-0"
               title="تغيير اللغة / Change Language"
             >
-              <Globe className="w-3.5 h-3.5 text-amber-400" />
+              <Globe className="w-3.5 h-3.5 text-amber-400 shrink-0" />
               <span>{t('nav.switch_lang')}</span>
             </button>
 
             {user ? (
-              <div className="relative">
+              <div className="relative shrink-0">
                 <button
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                  className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-750 border border-slate-700/80 transition shadow-inner"
+                  className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-750 border border-slate-700/80 transition shadow-inner whitespace-nowrap"
                 >
-                  <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-amber-500 to-amber-300 text-navy-950 font-bold flex items-center justify-center text-xs">
+                  <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-amber-500 to-amber-300 text-navy-950 font-bold flex items-center justify-center text-xs shrink-0">
                     {user.name.charAt(0).toUpperCase()}
                   </div>
-                  <span className="text-sm font-semibold text-slate-200 max-w-[120px] truncate">
+                  <span className="text-sm font-semibold text-slate-200 max-w-[150px] truncate">
                     {user.name}
                   </span>
                 </button>
@@ -155,16 +155,16 @@ export default function Navbar() {
                 )}
               </div>
             ) : (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5 shrink-0">
                 <Link
                   href="/login"
-                  className="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/80 transition"
+                  className="px-4 py-2 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/80 transition whitespace-nowrap"
                 >
                   {t('nav.login')}
                 </Link>
                 <Link
                   href="/register"
-                  className="px-4 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-md shadow-amber-500/20 transition-all hover:scale-[1.02]"
+                  className="px-4 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-md shadow-amber-500/20 transition-all hover:scale-[1.02] whitespace-nowrap"
                 >
                   {t('nav.register')}
                 </Link>
@@ -173,7 +173,7 @@ export default function Navbar() {
           </div>
 
           {/* Mobile menu button */}
-          <div className="flex lg:hidden items-center">
+          <div className="flex xl:hidden items-center shrink-0">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition"
@@ -187,11 +187,11 @@ export default function Navbar() {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-slate-800 bg-slate-900/98 px-4 pt-3 pb-6 space-y-2">
+        <div className="xl:hidden border-t border-slate-800 bg-slate-900/98 px-4 pt-3 pb-6 space-y-2">
           
           {/* Mobile Language Switcher */}
           <div className="pb-2 border-b border-slate-800 flex justify-between items-center">
-            <span className="text-xs text-slate-400 font-bold">اللغة / Language</span>
+            <span className="text-xs text-slate-400 font-bold">{t('nav.language_label')}</span>
             <button
               onClick={toggleLanguage}
               className="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-amber-400 border border-slate-700 flex items-center gap-1.5"

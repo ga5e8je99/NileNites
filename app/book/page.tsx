@@ -863,11 +863,12 @@ function BookingContent() {
 }
 
 export default function BookingPage() {
+  const { t } = useLanguage();
   return (
     <Suspense fallback={
       <div className="py-32 text-center">
         <div className="w-10 h-10 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-        <p className="text-sm text-slate-500">Loading reservation portal...</p>
+        <p className="text-sm text-slate-500">{t('common.loading')}</p>
       </div>
     }>
       <BookingContent />

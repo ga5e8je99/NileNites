@@ -25,6 +25,8 @@ const translations: Record<Language, Record<string, string>> = {
     'common.per_night': '/ ليلة',
     'common.per_day': '/ يوم',
     'common.per_package': '/ باقة',
+    'common.per_person': '/ فرد',
+    'common.egypt': 'مصر',
     'common.view_details': 'عرض التفاصيل',
     'common.book_now': 'احجز الآن',
     'common.inspect': 'معاينة',
@@ -67,6 +69,7 @@ const translations: Record<Language, Record<string, string>> = {
     'nav.admin_panel': 'إدارة النظام',
     'nav.logout': 'تسجيل الخروج',
     'nav.switch_lang': 'English 🇬🇧',
+    'nav.language_label': 'اللغة',
 
     // Hero Section
     'hero.badge': 'بوابتك الحصرية لأفخم إقامات مصر والرحلات النيلية',
@@ -76,7 +79,7 @@ const translations: Record<Language, Record<string, string>> = {
     'hero.stat_hotels': 'فنادق 5 نجوم موثقة',
     'hero.stat_cars': 'سيارات VIP خاصة',
     'hero.stat_tours': 'رحلات نيلية استثنائية',
-    'hero.stat_rating': 'تقييم رضى النزلاء',
+    'hero.stat_rating': 'تقييم رضا النزلاء',
 
     // Search Widget
     'search.tab_hotels': 'الفنادق والأجنحة',
@@ -113,10 +116,12 @@ const translations: Record<Language, Record<string, string>> = {
     'cars.travel_comfort': 'سافر بأقصى درجات الراحة',
     'cars.title': 'أسطول السيارات الفارهة والليموزين',
     'cars.subtitle': 'انتقل براحة ملكية عبر أحدث السيارات الكهربائية والفارهة وسيارات الدفع الرباعي في مصر مع سائق خاص.',
-    'cars.view_all': 'عرض كافة أسطول السيارات',
+    'cars.view_all': 'عرض كامل أسطول السيارات',
     'cars.trims': 'الفئات المتوفرة',
     'cars.transmission': 'ناقل الحركة',
     'cars.seats': 'مقاعد',
+    'cars.guests_unit': 'ضيوف',
+    'cars.unlimited_km': 'كيلومترات مفتوحة',
     'cars.specs_fuel': 'نوع المحرك',
     'cars.book_car': 'احجز السيارة',
 
@@ -126,6 +131,7 @@ const translations: Record<Language, Record<string, string>> = {
     'tours.subtitle': 'اكتشف عبق 4,500 عام من الحضارة مع مرشدين وعلماء مصريات معتمدين على متن بواخر نيلية ملكية.',
     'tours.view_all': 'عرض كافة الرحلات',
     'tours.highlights': 'أبرز محطات الرحلة',
+    'tours.pharaonic_highlight': 'ميزة الباقة الفرعونية',
     'tours.packages': 'الباقات المتاحة',
     'tours.duration': 'المدة',
     'tours.group_size': 'حجم المجموعة',
@@ -167,7 +173,9 @@ const translations: Record<Language, Record<string, string>> = {
     'contact.success': 'تم إرسال رسالتك للكونسيرج بنجاح! سنتواصل معك في غضون لحظات.',
     'contact.direct_phone': 'الهاتف المباشر',
     'contact.email_direct': 'البريد المباشر للكونسيرج',
+    'contact.address_title': 'المقر الرئيسي',
     'contact.address': 'المقر الرئيسي: جزيرة الزمالك، القاهرة، مصر',
+    'contact.location': '26 شارع 26 يوليو، جزيرة الزمالك، القاهرة، مصر',
 
     // Booking & Payment
     'book.title': 'إتمام تفاصيل الحجز الفوري',
@@ -258,13 +266,21 @@ const translations: Record<Language, Record<string, string>> = {
     'footer.quick_links': 'روابط سريعة',
     'footer.destinations': 'أهم الوجهات',
     'footer.cairo': 'القاهرة والأهرامات',
+    'footer.alexandria': 'الإسكندرية عروس المتوسط',
+    'footer.giza': 'الجيزة والأهرامات',
     'footer.luxor': 'الأقصر ووادي الملوك',
     'footer.aswan': 'أسوان وجزر النيل',
     'footer.sharm': 'شرم الشيخ والبحر الأحمر',
+    'footer.about_us': 'عن نايل نايتس',
     'footer.newsletter_title': 'النشرة الحصرية الملكية',
     'footer.newsletter_sub': 'اشترك لتصلك عروض الأجنحة الفاخرة والرحلات الخاصة.',
     'footer.newsletter_btn': 'اشتراك',
-    'footer.copyright': 'جميع الحقوق محفوظة © نايل نايتس للخدمات الفندقية والسياحة الفاخرة.'
+    'footer.subscribed_msg': 'شكراً لانضمامك لقائمتنا الملكية المميزة!',
+    'footer.email_ph': 'أدخل بريدك الإلكتروني',
+    'footer.privacy': 'سياسة الخصوصية',
+    'footer.terms': 'شروط الخدمة',
+    'footer.security': 'معايير الأمان',
+    'footer.copyright': 'نايل نايتس للخدمات الفندقية والسياحة الفاخرة. جميع الحقوق محفوظة.'
   },
 
   en: {
@@ -277,6 +293,8 @@ const translations: Record<Language, Record<string, string>> = {
     'common.per_night': '/ night',
     'common.per_day': '/ day',
     'common.per_package': '/ package',
+    'common.per_person': '/ person',
+    'common.egypt': 'Egypt',
     'common.view_details': 'View Details',
     'common.book_now': 'Book Now',
     'common.inspect': 'Inspect',
@@ -319,6 +337,7 @@ const translations: Record<Language, Record<string, string>> = {
     'nav.admin_panel': 'Admin Console',
     'nav.logout': 'Sign Out',
     'nav.switch_lang': 'العربية 🇪🇬',
+    'nav.language_label': 'Language',
 
     // Hero Section
     'hero.badge': 'Exclusive Luxury Stays & River Nile Expeditions in Egypt',
@@ -369,6 +388,8 @@ const translations: Record<Language, Record<string, string>> = {
     'cars.trims': 'Available Trims',
     'cars.transmission': 'Transmission',
     'cars.seats': 'Seats',
+    'cars.guests_unit': 'Guests',
+    'cars.unlimited_km': 'Unlimited Mileage',
     'cars.specs_fuel': 'Fuel / Powertrain',
     'cars.book_car': 'Book This Car',
 
@@ -378,6 +399,7 @@ const translations: Record<Language, Record<string, string>> = {
     'tours.subtitle': 'Explore 4,500 years of civilization led by certified Egyptologists aboard five-star vessels.',
     'tours.view_all': 'View All Tours',
     'tours.highlights': 'Expedition Highlights',
+    'tours.pharaonic_highlight': 'Package Highlight',
     'tours.packages': 'Available Packages',
     'tours.duration': 'Duration',
     'tours.group_size': 'Group Size',
@@ -419,7 +441,9 @@ const translations: Record<Language, Record<string, string>> = {
     'contact.success': 'Your message has been sent to our concierge! We will respond shortly.',
     'contact.direct_phone': 'Direct Telephone',
     'contact.email_direct': 'Direct Concierge Email',
+    'contact.address_title': 'Headquarters',
     'contact.address': 'HQ: Zamalek Island, Cairo, Egypt',
+    'contact.location': '26 July St, Zamalek Island, Cairo, Egypt',
 
     // Booking & Payment
     'book.title': 'Instant Reservation Confirmation',
@@ -510,13 +534,21 @@ const translations: Record<Language, Record<string, string>> = {
     'footer.quick_links': 'Quick Links',
     'footer.destinations': 'Key Destinations',
     'footer.cairo': 'Cairo & Pyramids',
+    'footer.alexandria': 'Alexandria & Mediterranean',
+    'footer.giza': 'Giza & The Pyramids',
     'footer.luxor': 'Luxor & Valley of Kings',
     'footer.aswan': 'Aswan & Nile Islands',
     'footer.sharm': 'Sharm El-Sheikh & Red Sea',
+    'footer.about_us': 'About NileNites',
     'footer.newsletter_title': 'Royal Newsletter',
     'footer.newsletter_sub': 'Subscribe to receive private suite offers and seasonal itineraries.',
     'footer.newsletter_btn': 'Subscribe',
-    'footer.copyright': 'All rights reserved © NileNites Luxury Hospitality & Travel.'
+    'footer.subscribed_msg': 'Thank you for subscribing to our royal newsletter!',
+    'footer.email_ph': 'Enter your email address',
+    'footer.privacy': 'Privacy Policy',
+    'footer.terms': 'Terms of Service',
+    'footer.security': 'Security Standards',
+    'footer.copyright': 'NileNites Luxury Hospitality & Travel. All rights reserved.'
   }
 };
 

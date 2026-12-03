@@ -129,8 +129,9 @@ function ToursContent() {
 }
 
 export default function ToursPage() {
+  const { t } = useLanguage();
   return (
-    <Suspense fallback={<div className="py-20 text-center text-xs text-slate-400">Loading tours...</div>}>
+    <Suspense fallback={<div className="py-20 text-center text-xs text-slate-400">{t('common.loading')}</div>}>
       <ToursContent />
     </Suspense>
   );

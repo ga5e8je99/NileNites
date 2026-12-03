@@ -67,10 +67,10 @@ export default function Footer() {
                 <Link href="/hotels?city=Cairo" className="hover:text-amber-400 transition">{t('footer.cairo')}</Link>
               </li>
               <li>
-                <Link href="/hotels?city=Alexandria" className="hover:text-amber-400 transition">الإسكندرية عروس المتوسط</Link>
+                <Link href="/hotels?city=Alexandria" className="hover:text-amber-400 transition">{t('footer.alexandria')}</Link>
               </li>
               <li>
-                <Link href="/hotels?city=Giza" className="hover:text-amber-400 transition">الجيزة والأهرامات</Link>
+                <Link href="/hotels?city=Giza" className="hover:text-amber-400 transition">{t('footer.giza')}</Link>
               </li>
               <li>
                 <Link href="/hotels?city=Sharm%20El%20Sheikh" className="hover:text-amber-400 transition">{t('footer.sharm')}</Link>
@@ -101,7 +101,7 @@ export default function Footer() {
                 <Link href="/dashboard" className="hover:text-amber-400 transition">{t('nav.my_bookings')}</Link>
               </li>
               <li>
-                <Link href="/about" className="hover:text-amber-400 transition">عن نايل نايتس</Link>
+                <Link href="/about" className="hover:text-amber-400 transition">{t('footer.about_us')}</Link>
               </li>
             </ul>
           </div>
@@ -115,7 +115,7 @@ export default function Footer() {
             {subscribed ? (
               <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
-                <span>شكراً لانضمامك لقائمتنا الملكية المميزة!</span>
+                <span>{t('footer.subscribed_msg')}</span>
               </div>
             ) : (
               <form onSubmit={handleSubscribe} className="space-y-2">
@@ -125,12 +125,12 @@ export default function Footer() {
                     required
                     value={newsletterEmail}
                     onChange={(e) => setNewsletterEmail(e.target.value)}
-                    placeholder="أدخل بريدك الإلكتروني"
-                    className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-slate-900 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
+                    placeholder={t('footer.email_ph')}
+                    className="w-full ps-3.5 pe-10 py-2.5 text-xs rounded-xl bg-slate-900 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
                   />
                   <button
                     type="submit"
-                    className="absolute right-1.5 rtl:right-auto rtl:left-1.5 top-1.5 p-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 transition"
+                    className="absolute end-1.5 top-1.5 p-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 transition"
                   >
                     <Send className="w-3.5 h-3.5 rtl-flip" />
                   </button>
@@ -143,9 +143,9 @@ export default function Footer() {
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
           <p>© {new Date().getFullYear()} {t('footer.copyright')}</p>
           <div className="flex gap-6">
-            <span className="hover:text-slate-400 cursor-pointer">سياسة الخصوصية</span>
-            <span className="hover:text-slate-400 cursor-pointer">شروط الخدمة</span>
-            <span className="hover:text-slate-400 cursor-pointer">معايير الأمان</span>
+            <span className="hover:text-slate-400 cursor-pointer">{t('footer.privacy')}</span>
+            <span className="hover:text-slate-400 cursor-pointer">{t('footer.terms')}</span>
+            <span className="hover:text-slate-400 cursor-pointer">{t('footer.security')}</span>
           </div>
         </div>
       </div>
