@@ -41,6 +41,9 @@ export default function RegisterPage() {
       setError(res.error || (isRTL ? 'فشل إنشاء الحساب' : 'Failed to register account'));
       setLoading(false);
     } else {
+      // Invalidate the client router cache so the post-signup navigation does
+      // not reuse a cached middleware redirect for /dashboard (see login page).
+      router.refresh();
       router.push('/dashboard');
     }
   };
