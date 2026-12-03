@@ -12,7 +12,11 @@ export const metadata: Metadata = {
   title: "نايل نايتس | NileNites - حجز الفنادق الفاخرة والرحلات النيلية في مصر",
   description: "اكتشف سحر مصر على ضفاف النيل. احجز فنادق 5 نجوم، ليموزين وسيارات فارهة، ورحلات نيلية خاصة مع تأكيد فوري.",
   icons: {
-    icon: "/img/Icon.png",
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+    ],
+    shortcut: "/favicon.svg",
+    apple: "/favicon.svg",
   },
 };
 

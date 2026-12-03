@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="nnGold" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d97706" />
+      <stop offset="55%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#fcd34d" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#nnGold)" stroke="#b45309" stroke-width="1.5" />
+  <g fill="#0f172a">
+    <!-- Left N -->
+    <path d="M12 46V18h4.8l7.4 17.2V18H29v28h-4.8L16.8 28.8V46H12z" />
+    <!-- Right N -->
+    <path d="M35 46V18h4.8l7.4 17.2V18H52v28h-4.8L39.8 28.8V46H35z" />
+  </g>
+</svg>
