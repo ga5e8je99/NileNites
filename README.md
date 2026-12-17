@@ -1,3 +1,5 @@
+![Project cover](assets/cover.png)
+
 # NileNites - Full Stack Luxury Hotel & Travel Management Platform
 
 A modern, full-stack hotel, car rental, and tour booking application built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, and a persistent full-stack data & authentication layer.
